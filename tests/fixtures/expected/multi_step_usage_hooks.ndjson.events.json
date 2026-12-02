@@ -1,0 +1,115 @@
+{
+  "events": [
+    {
+      "call": {
+        "caller": "call-1",
+        "hook": "usage"
+      }
+    },
+    {
+      "call": {
+        "caller": "call-1",
+        "hook": "usage"
+      }
+    },
+    {
+      "call": {
+        "caller": "call-1",
+        "hook": "usage"
+      }
+    }
+  ],
+  "failure": "",
+  "learned": {
+    "usage_steps": {
+      "SESSION-1": {
+        "cached": 41472,
+        "count": 3,
+        "input": 62848,
+        "output": 83
+      }
+    }
+  },
+  "logged": [],
+  "state": {
+    "call_timeout_s": 0,
+    "pending": {},
+    "server": "",
+    "sessions": {
+      "SESSION-1": {
+        "afterTool": false,
+        "billed": {
+          "cached": 41472,
+          "count": 3,
+          "input": 62848,
+          "output": 83
+        },
+        "call": "call-1",
+        "coordinator": false,
+        "model": "opencode/glm-5.3-flash-free",
+        "offered": [
+          "opencode/glm-5.3-flash-free"
+        ],
+        "reply": "",
+        "seen": [
+          "CALL-READ-1",
+          "CALL-READ-2"
+        ],
+        "server": ""
+      }
+    }
+  },
+  "then": {
+    "events": [
+      {
+        "call": "call-1",
+        "call_id": "CALL-READ-1",
+        "caller": "",
+        "name": "tool_seen",
+        "tool": "read"
+      },
+      {
+        "call": "call-1",
+        "call_id": "CALL-READ-1",
+        "caller": "",
+        "name": "tool_done"
+      },
+      {
+        "call": "call-1",
+        "call_id": "CALL-READ-2",
+        "caller": "",
+        "name": "tool_seen",
+        "tool": "read"
+      },
+      {
+        "call": "call-1",
+        "call_id": "CALL-READ-2",
+        "caller": "",
+        "name": "tool_done"
+      },
+      {
+        "call": "call-1",
+        "caller": "",
+        "name": "reply_delta",
+        "text": "a.txt says \"alpha line one\" and \"alpha line two\", while b.txt says \"beta line one\"."
+      },
+      {
+        "call": "call-1",
+        "name": "reply",
+        "text": "a.txt says \"alpha line one\" and \"alpha line two\", while b.txt says \"beta line one\"."
+      },
+      {
+        "cached": 41472,
+        "call": "call-1",
+        "input": 62848,
+        "name": "usage",
+        "output": 83
+      },
+      {
+        "call": "call-1",
+        "name": "turn_end"
+      }
+    ],
+    "rpc": []
+  }
+}

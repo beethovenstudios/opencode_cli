@@ -1,0 +1,135 @@
+{
+  "events": [
+    {
+      "call": "call-1",
+      "model": "opencode/glm-5.3-flash-free",
+      "name": "init",
+      "own": [],
+      "served": [],
+      "servers": []
+    },
+    {
+      "call": "call-1",
+      "call_id": "CALL-ECHO-1",
+      "caller": "",
+      "name": "tool_seen",
+      "tool": "bvn_echo"
+    },
+    {
+      "allow_option": "once",
+      "call": "call-1",
+      "call_id": "CALL-ECHO-1",
+      "caller": "",
+      "name": "permission",
+      "reject_option": "reject",
+      "tool": ""
+    },
+    {
+      "call": "call-1",
+      "call_id": "CALL-ECHO-1",
+      "caller": "",
+      "name": "tool_done"
+    },
+    {
+      "call": "call-1",
+      "call_id": "CALL-TASK-1",
+      "caller": "",
+      "name": "tool_seen",
+      "spawn": true,
+      "tool": "task"
+    },
+    {
+      "allow_option": "once",
+      "call": "call-1",
+      "call_id": "CALL-TASK-1",
+      "caller": "",
+      "name": "permission",
+      "reject_option": "reject",
+      "tool": ""
+    },
+    {
+      "call": "call-1",
+      "call_id": "CALL-TASK-1",
+      "caller": "",
+      "name": "tool_done"
+    },
+    {
+      "call": "call-1",
+      "caller": "",
+      "name": "reply_delta",
+      "text": "The echo returned HELLO-C5O-1 "
+    },
+    {
+      "call": "call-1",
+      "caller": "",
+      "name": "reply_delta",
+      "text": "and the helper reported line one."
+    },
+    {
+      "call": "call-1",
+      "name": "reply",
+      "text": "The echo returned HELLO-C5O-1 and the helper reported line one."
+    },
+    {
+      "call": "call-1",
+      "input": 8530,
+      "name": "usage",
+      "output": 95
+    },
+    {
+      "call": "call-1",
+      "name": "turn_end"
+    }
+  ],
+  "failure": "",
+  "logged": [
+    {
+      "level": "warn",
+      "text": "opencode_cli: no model step was counted for a turn, so its usage is the response's, which is the last step's only"
+    }
+  ],
+  "rpc": [
+    {
+      "method": "session/prompt",
+      "params": {
+        "prompt": [
+          {
+            "text": "go",
+            "type": "text"
+          }
+        ],
+        "sessionId": "SESSION-1"
+      },
+      "tag": "prompt:call-1"
+    }
+  ],
+  "state": {
+    "call_timeout_s": 0,
+    "last_step_usage_said": true,
+    "pending": {},
+    "server": "",
+    "sessions": {
+      "SESSION-1": {
+        "afterTool": false,
+        "billed": {
+          "cached": 0,
+          "count": 0,
+          "input": 0,
+          "output": 0
+        },
+        "call": "call-1",
+        "coordinator": false,
+        "model": "opencode/glm-5.3-flash-free",
+        "offered": [
+          "opencode/glm-5.3-flash-free"
+        ],
+        "reply": "",
+        "seen": [
+          "CALL-ECHO-1",
+          "CALL-TASK-1"
+        ],
+        "server": ""
+      }
+    }
+  }
+}

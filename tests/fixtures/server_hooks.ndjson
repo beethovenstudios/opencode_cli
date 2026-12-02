@@ -1,0 +1,14 @@
+{"event":"system","sessionID":"SESSION-1","model":"glm-5.3-flash-free","providerID":"opencode","system_parts":1,"system_chars":2096}
+{"event":"system","sessionID":"SESSION-1","model":"glm-5.3-flash-free","providerID":"opencode","system_parts":1,"system_chars":9626}
+{"event":"before","tool":"read","sessionID":"SESSION-1","callID":"CALL-READ-1","args":{"filePath":"<session>\\notes.txt"}}
+{"event":"after","tool":"read","sessionID":"SESSION-1","callID":"CALL-READ-1","args":{"filePath":"<session>\\.bvn\\stage\\notes.txt"},"title":".bvn\\stage\\notes.txt","output":"<path><session>\\.bvn\\stage\\notes.txt</path>\n<type>file</type>\n<content>\n1: line one\n2: line two\n\n(End of file - total 2 lines)\n</content>","metadata":{"preview":"line one\nline two","truncated":false}}
+{"event":"before","tool":"edit","sessionID":"SESSION-1","callID":"CALL-EDIT-1","args":{"filePath":"<session>\\.bvn\\stage\\notes.txt","newString":"line TWO","oldString":"line two"}}
+{"event":"before","tool":"write","sessionID":"SESSION-1","callID":"CALL-WRITE-1","args":{"content":"fresh file\n","filePath":"<session>\\.bvn\\stage\\new.txt"}}
+{"event":"before","tool":"bash","sessionID":"SESSION-1","callID":"CALL-BASH-1","args":{"command":"ping -n 3 127.0.0.1","workdir":"<session>\\.bvn\\tree\\1"}}
+{"event":"before","tool":"glob","sessionID":"SESSION-1","callID":"CALL-GLOB-1","args":{"pattern":"**/*.txt"}}
+{"event":"before","tool":"grep","sessionID":"SESSION-1","callID":"CALL-GREP-1","args":{"pattern":"needle","path":"<session>\\.bvn\\tree\\1","include":"*.txt"}}
+{"event":"before","tool":"webfetch","sessionID":"SESSION-1","callID":"CALL-FETCH-1","args":{"url":"https://example.com/harbour","format":"text"}}
+{"event":"before","tool":"websearch","sessionID":"SESSION-1","callID":"CALL-SEARCH-1","args":{"query":"harbour code"}}
+{"event":"before","tool":"task","sessionID":"SESSION-1","callID":"CALL-TASK-1","args":{"subagent_type":"general","description":"Read notes.txt first line","prompt":"Read notes.txt and reply with its first line only."}}
+{"event":"system","sessionID":"SESSION-2","parentID":"SESSION-1","model":"glm-5.3-flash-free","providerID":"opencode","system_parts":1,"system_chars":9626}
+{"event":"before","tool":"read","sessionID":"SESSION-2","parentID":"SESSION-1","callID":"CALL-READ-2","args":{"filePath":"<session>\\notes.txt"}}

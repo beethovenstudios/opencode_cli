@@ -1,0 +1,258 @@
+{
+  "events": [
+    {
+      "call": {
+        "caller": "call-1",
+        "hook": "context"
+      }
+    },
+    {
+      "call": {
+        "caller": "call-1",
+        "hook": "context"
+      }
+    },
+    {
+      "call": {
+        "args": {
+          "filePath": "<session>\\notes.txt"
+        },
+        "call_id": "CALL-READ-1",
+        "caller": "call-1",
+        "hook": "tool",
+        "mcp_server": "",
+        "rewrite_key": "filePath",
+        "served": "",
+        "served_args": {
+          "path": "<session>\\notes.txt"
+        },
+        "served_tool": "read_file",
+        "spawn": "",
+        "tool": "read"
+      }
+    },
+    {
+      "call": {
+        "call_id": "CALL-READ-1",
+        "caller": "call-1",
+        "hook": "after_tool",
+        "tool": "read"
+      }
+    },
+    {
+      "call": {
+        "args": {
+          "filePath": "<session>\\.bvn\\stage\\notes.txt",
+          "newString": "line TWO",
+          "oldString": "line two"
+        },
+        "call_id": "CALL-EDIT-1",
+        "caller": "call-1",
+        "hook": "tool",
+        "mcp_server": "",
+        "rewrite_key": "filePath",
+        "served": "",
+        "served_args": {
+          "all": false,
+          "new": "line TWO",
+          "old": "line two",
+          "path": "<session>\\.bvn\\stage\\notes.txt"
+        },
+        "served_tool": "replace_text",
+        "spawn": "",
+        "tool": "edit"
+      }
+    },
+    {
+      "call": {
+        "args": {
+          "content": "fresh file\n",
+          "filePath": "<session>\\.bvn\\stage\\new.txt"
+        },
+        "call_id": "CALL-WRITE-1",
+        "caller": "call-1",
+        "hook": "tool",
+        "mcp_server": "",
+        "rewrite_key": "filePath",
+        "served": "",
+        "served_args": {
+          "path": "<session>\\.bvn\\stage\\new.txt",
+          "text": "fresh file\n"
+        },
+        "served_tool": "create_file",
+        "spawn": "",
+        "tool": "write"
+      }
+    },
+    {
+      "call": {
+        "args": {
+          "command": "ping -n 3 127.0.0.1",
+          "workdir": "<session>\\.bvn\\tree\\1"
+        },
+        "call_id": "CALL-BASH-1",
+        "caller": "call-1",
+        "hook": "tool",
+        "mcp_server": "",
+        "rewrite_key": "command",
+        "served": "",
+        "served_args": {
+          "cwd": "<session>\\.bvn\\tree\\1",
+          "line": "ping -n 3 127.0.0.1"
+        },
+        "served_tool": "run",
+        "spawn": "",
+        "tool": "bash"
+      }
+    },
+    {
+      "call": {
+        "args": {
+          "pattern": "**/*.txt"
+        },
+        "call_id": "CALL-GLOB-1",
+        "caller": "call-1",
+        "hook": "tool",
+        "mcp_server": "",
+        "rewrite_key": "path",
+        "served": "",
+        "served_args": {
+          "path": "",
+          "pattern": "**/*.txt"
+        },
+        "served_tool": "list_files",
+        "spawn": "",
+        "tool": "glob"
+      }
+    },
+    {
+      "call": {
+        "args": {
+          "include": "*.txt",
+          "path": "<session>\\.bvn\\tree\\1",
+          "pattern": "needle"
+        },
+        "call_id": "CALL-GREP-1",
+        "caller": "call-1",
+        "hook": "tool",
+        "mcp_server": "",
+        "rewrite_key": "path",
+        "served": "",
+        "served_args": {
+          "glob": "*.txt",
+          "path": "<session>\\.bvn\\tree\\1",
+          "regex": true,
+          "text": "needle"
+        },
+        "served_tool": "search",
+        "spawn": "",
+        "tool": "grep"
+      }
+    },
+    {
+      "call": {
+        "args": {
+          "format": "text",
+          "url": "https://example.com/harbour"
+        },
+        "call_id": "CALL-FETCH-1",
+        "caller": "call-1",
+        "hook": "tool",
+        "mcp_server": "",
+        "rewrite_key": "",
+        "served": "",
+        "served_args": {
+          "url": "https://example.com/harbour"
+        },
+        "served_tool": "web",
+        "spawn": "",
+        "tool": "webfetch"
+      }
+    },
+    {
+      "call": {
+        "args": {
+          "query": "harbour code"
+        },
+        "call_id": "CALL-SEARCH-1",
+        "caller": "call-1",
+        "hook": "tool",
+        "mcp_server": "",
+        "rewrite_key": "",
+        "served": "",
+        "served_args": {
+          "query": "harbour code"
+        },
+        "served_tool": "web",
+        "spawn": "",
+        "tool": "websearch"
+      }
+    },
+    {
+      "call": {
+        "args": {
+          "description": "Read notes.txt first line",
+          "prompt": "Read notes.txt and reply with its first line only.",
+          "subagent_type": "general"
+        },
+        "call_id": "CALL-TASK-1",
+        "caller": "call-1",
+        "hook": "tool",
+        "mcp_server": "",
+        "rewrite_key": "",
+        "served": "",
+        "served_args": {},
+        "served_tool": "",
+        "spawn": "general",
+        "tool": "task"
+      }
+    },
+    {
+      "call": {
+        "caller": "call-1",
+        "hook": "context"
+      }
+    },
+    {
+      "call": {
+        "args": {
+          "filePath": "<session>\\notes.txt"
+        },
+        "call_id": "CALL-READ-2",
+        "caller": "call-1",
+        "hook": "tool",
+        "mcp_server": "",
+        "rewrite_key": "filePath",
+        "served": "",
+        "served_args": {
+          "path": "<session>\\notes.txt"
+        },
+        "served_tool": "read_file",
+        "spawn": "",
+        "tool": "read"
+      }
+    }
+  ],
+  "failure": "",
+  "learned": {},
+  "logged": [],
+  "state": {
+    "call_timeout_s": 0,
+    "pending": {},
+    "server": "",
+    "sessions": {
+      "SESSION-1": {
+        "call": "call-1",
+        "coordinator": false,
+        "model": "opencode/glm-5.3-flash-free",
+        "offered": [
+          "opencode/glm-5.3-flash-free"
+        ],
+        "reply": "",
+        "seen": [],
+        "server": ""
+      }
+    }
+  },
+  "then": null
+}

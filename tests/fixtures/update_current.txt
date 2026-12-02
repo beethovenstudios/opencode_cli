@@ -1,0 +1,26 @@
+recorded: 2026-11-19, by hand on the recording machine, from PowerShell on the Windows PATH (System32 tar first), stdin closed (< NUL).
+how: `opencode upgrade` was run once on a CLI that was already current (it had just been updated by the same command), then `opencode --version` was read for version.txt.
+command: opencode upgrade
+exit_code: 0
+seconds: 3
+asked_anything: no
+raised_rights: no
+program_time_changed: False
+version: 1.19.6
+--- output
+[0m
+  ⠀                                ▄     
+  █▀▀█ █▀▀█ █▀▀█ █▀▀▄ █▀▀▀ █▀▀█ █▀▀█ █▀▀█
+  █  █ █  █ █▀▀▀ █  █ █    █  █ █  █ █▀▀▀
+  ▀▀▀▀ █▀▀▀ ▀▀▀▀ ▀  ▀ ▀▀▀▀ ▀▀▀▀ ▀▀▀▀ ▀▀▀▀
+[0m
+T  Upgrade
+|
+•  Using method: npm
+|
+!  opencode upgrade skipped: 1.19.6 is already installed
+|
+•  OpenCode 2 is available. Upgrade with `opencode upgrade --major`
+|
+—  Done
+

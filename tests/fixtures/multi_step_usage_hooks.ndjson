@@ -1,0 +1,3 @@
+{"event":"usage","sessionID":"SESSION-1","messageID":"MESSAGE-1","tokens":{"input":20852,"output":30,"reasoning":0,"cache":{"read":0,"write":0}}}
+{"event":"usage","sessionID":"SESSION-1","messageID":"MESSAGE-2","tokens":{"input":216,"output":29,"reasoning":0,"cache":{"read":20736,"write":0}}}
+{"event":"usage","sessionID":"SESSION-1","messageID":"MESSAGE-3","tokens":{"input":308,"output":24,"reasoning":0,"cache":{"read":20736,"write":0}}}

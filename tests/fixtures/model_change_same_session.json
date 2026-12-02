@@ -1,0 +1,257 @@
+{
+ "capture": "model change on a cancelled session",
+ "cli": "opencode 1.19.0 (opencode acp)",
+ "date": "2026-11-04",
+ "note": "cut from a live run: the session answered a first prompt, was moved to another model with session/set_config_option, and the next prompt on the same session still knew the first (it answered PELICAN). The session id, message ids and folder are replaced by marks; the model lists are cut to the two models the case uses; the cancelled prompt between the first answer and the model change is left out.",
+ "acp": [
+  {
+   "dir": "out",
+   "line": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "method": "initialize",
+    "params": {
+     "protocolVersion": 1,
+     "clientCapabilities": {
+      "fs": {
+       "readTextFile": false,
+       "writeTextFile": false
+      },
+      "terminal": false
+     }
+    }
+   }
+  },
+  {
+   "dir": "in",
+   "line": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+     "protocolVersion": 1,
+     "agentInfo": {
+      "name": "OpenCode",
+      "version": "1.19.0"
+     }
+    }
+   }
+  },
+  {
+   "dir": "out",
+   "line": {
+    "jsonrpc": "2.0",
+    "id": 2,
+    "method": "session/new",
+    "params": {
+     "cwd": "<session>",
+     "mcpServers": []
+    }
+   }
+  },
+  {
+   "dir": "in",
+   "line": {
+    "jsonrpc": "2.0",
+    "id": 2,
+    "result": {
+     "sessionId": "SESSION-1",
+     "configOptions": [
+      {
+       "id": "model",
+       "name": "Model",
+       "category": "model",
+       "type": "select",
+       "currentValue": "opencode/glm-5.3-flash-free",
+       "options": [
+        {
+         "value": "opencode/glm-5.3-flash-free",
+         "name": "OpenCode/GLM-5.3-Flash Free"
+        },
+        {
+         "value": "opencode-go/glm-5.3-flash",
+         "name": "OpenCode Go/GLM-5.3-Flash"
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "dir": "out",
+   "line": {
+    "jsonrpc": "2.0",
+    "id": 3,
+    "method": "session/prompt",
+    "params": {
+     "sessionId": "SESSION-1",
+     "prompt": [
+      {
+       "type": "text",
+       "text": "Remember the code word PELICAN. Reply with just OK."
+      }
+     ]
+    }
+   }
+  },
+  {
+   "dir": "in",
+   "line": {
+    "jsonrpc": "2.0",
+    "method": "session/update",
+    "params": {
+     "sessionId": "SESSION-1",
+     "update": {
+      "sessionUpdate": "agent_message_chunk",
+      "messageId": "MSG-1",
+      "content": {
+       "type": "text",
+       "text": "OK"
+      }
+     }
+    }
+   }
+  },
+  {
+   "dir": "in",
+   "line": {
+    "jsonrpc": "2.0",
+    "id": 3,
+    "result": {
+     "stopReason": "end_turn",
+     "usage": {
+      "inputTokens": 6054,
+      "outputTokens": 3,
+      "totalTokens": 7849,
+      "cachedReadTokens": 1792
+     },
+     "_meta": {}
+    }
+   }
+  },
+  {
+   "dir": "out",
+   "line": {
+    "jsonrpc": "2.0",
+    "id": 5,
+    "method": "session/set_config_option",
+    "params": {
+     "sessionId": "SESSION-1",
+     "configId": "model",
+     "value": "opencode-go/glm-5.3-flash"
+    }
+   }
+  },
+  {
+   "dir": "in",
+   "line": {
+    "jsonrpc": "2.0",
+    "method": "session/update",
+    "params": {
+     "sessionId": "SESSION-1",
+     "update": {
+      "sessionUpdate": "config_option_update",
+      "configOptions": [
+       {
+        "id": "model",
+        "name": "Model",
+        "category": "model",
+        "type": "select",
+        "currentValue": "opencode-go/glm-5.3-flash",
+        "options": [
+         {
+          "value": "opencode/glm-5.3-flash-free",
+          "name": "OpenCode/GLM-5.3-Flash Free"
+         },
+         {
+          "value": "opencode-go/glm-5.3-flash",
+          "name": "OpenCode Go/GLM-5.3-Flash"
+         }
+        ]
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "dir": "in",
+   "line": {
+    "jsonrpc": "2.0",
+    "id": 5,
+    "result": {
+     "configOptions": [
+      {
+       "id": "model",
+       "name": "Model",
+       "category": "model",
+       "type": "select",
+       "currentValue": "opencode-go/glm-5.3-flash",
+       "options": [
+        {
+         "value": "opencode/glm-5.3-flash-free",
+         "name": "OpenCode/GLM-5.3-Flash Free"
+        },
+        {
+         "value": "opencode-go/glm-5.3-flash",
+         "name": "OpenCode Go/GLM-5.3-Flash"
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "dir": "out",
+   "line": {
+    "jsonrpc": "2.0",
+    "id": 6,
+    "method": "session/prompt",
+    "params": {
+     "sessionId": "SESSION-1",
+     "prompt": [
+      {
+       "type": "text",
+       "text": "What code word did I ask you to remember? Answer with the word and nothing else."
+      }
+     ]
+    }
+   }
+  },
+  {
+   "dir": "in",
+   "line": {
+    "jsonrpc": "2.0",
+    "method": "session/update",
+    "params": {
+     "sessionId": "SESSION-1",
+     "update": {
+      "sessionUpdate": "agent_message_chunk",
+      "messageId": "MSG-2",
+      "content": {
+       "type": "text",
+       "text": "PELICAN"
+      }
+     }
+    }
+   }
+  },
+  {
+   "dir": "in",
+   "line": {
+    "jsonrpc": "2.0",
+    "id": 6,
+    "result": {
+     "stopReason": "end_turn",
+     "usage": {
+      "inputTokens": 7671,
+      "outputTokens": 6,
+      "totalTokens": 7677
+     },
+     "_meta": {}
+    }
+   }
+  }
+ ]
+}

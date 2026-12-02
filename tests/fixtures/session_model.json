@@ -1,0 +1,701 @@
+{
+ "capture": "C1a",
+ "cli": "opencode 1.19.0 (opencode acp)",
+ "date": "2026-10-25",
+ "process_model": "bvnollama/minicpm5-custom:latest",
+ "acp": [
+  {
+   "dir": "out",
+   "line": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "method": "initialize",
+    "params": {
+     "protocolVersion": 1,
+     "clientCapabilities": {
+      "fs": {
+       "readTextFile": false,
+       "writeTextFile": false
+      },
+      "terminal": false
+     }
+    }
+   }
+  },
+  {
+   "dir": "in",
+   "line": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+     "agentInfo": {
+      "name": "OpenCode",
+      "version": "1.19.0"
+     }
+    }
+   }
+  },
+  {
+   "dir": "out",
+   "line": {
+    "jsonrpc": "2.0",
+    "id": 2,
+    "method": "session/new",
+    "params": {
+     "cwd": "<session>",
+     "mcpServers": []
+    }
+   }
+  },
+  {
+   "dir": "in",
+   "line": {
+    "jsonrpc": "2.0",
+    "id": 2,
+    "result": {
+     "sessionId": "SESSION-A",
+     "configOptions": [
+      {
+       "id": "model",
+       "name": "Model",
+       "category": "model",
+       "type": "select",
+       "currentValue": "bvnollama/minicpm5-custom:latest",
+       "options": [
+        {
+         "value": "bvnollama/glm-5.3-flash:cloud",
+         "name": "Ollama via the C1a listener/GLM 5.3 flash (cloud)"
+        },
+        {
+         "value": "bvnollama/minicpm5-custom:latest",
+         "name": "Ollama via the C1a listener/minicpm5 local"
+        }
+       ]
+      },
+      {
+       "id": "mode",
+       "name": "Session Mode",
+       "category": "mode",
+       "type": "select",
+       "currentValue": "build",
+       "options": [
+        {
+         "value": "build",
+         "name": "build",
+         "description": "The default agent. Executes tools based on configured permissions."
+        },
+        {
+         "value": "plan",
+         "name": "plan",
+         "description": "Plan mode. Disallows all edit tools."
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "dir": "out",
+   "line": {
+    "jsonrpc": "2.0",
+    "id": 3,
+    "method": "session/new",
+    "params": {
+     "cwd": "<session>",
+     "mcpServers": []
+    }
+   }
+  },
+  {
+   "dir": "in",
+   "line": {
+    "jsonrpc": "2.0",
+    "id": 3,
+    "result": {
+     "sessionId": "SESSION-B",
+     "configOptions": [
+      {
+       "id": "model",
+       "name": "Model",
+       "category": "model",
+       "type": "select",
+       "currentValue": "bvnollama/minicpm5-custom:latest",
+       "options": [
+        {
+         "value": "bvnollama/glm-5.3-flash:cloud",
+         "name": "Ollama via the C1a listener/GLM 5.3 flash (cloud)"
+        },
+        {
+         "value": "bvnollama/minicpm5-custom:latest",
+         "name": "Ollama via the C1a listener/minicpm5 local"
+        }
+       ]
+      },
+      {
+       "id": "mode",
+       "name": "Session Mode",
+       "category": "mode",
+       "type": "select",
+       "currentValue": "build",
+       "options": [
+        {
+         "value": "build",
+         "name": "build",
+         "description": "The default agent. Executes tools based on configured permissions."
+        },
+        {
+         "value": "plan",
+         "name": "plan",
+         "description": "Plan mode. Disallows all edit tools."
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "dir": "out",
+   "line": {
+    "jsonrpc": "2.0",
+    "id": 4,
+    "method": "session/set_config_option",
+    "params": {
+     "sessionId": "SESSION-B",
+     "configId": "model",
+     "value": "bvnollama/glm-5.3-flash:cloud"
+    }
+   }
+  },
+  {
+   "dir": "in",
+   "line": {
+    "jsonrpc": "2.0",
+    "method": "session/update",
+    "params": {
+     "sessionId": "SESSION-B",
+     "update": {
+      "sessionUpdate": "config_option_update",
+      "configOptions": [
+       {
+        "id": "model",
+        "name": "Model",
+        "category": "model",
+        "type": "select",
+        "currentValue": "bvnollama/glm-5.3-flash:cloud",
+        "options": [
+         {
+          "value": "bvnollama/glm-5.3-flash:cloud",
+          "name": "Ollama via the C1a listener/GLM 5.3 flash (cloud)"
+         },
+         {
+          "value": "bvnollama/minicpm5-custom:latest",
+          "name": "Ollama via the C1a listener/minicpm5 local"
+         }
+        ]
+       },
+       {
+        "id": "mode",
+        "name": "Session Mode",
+        "category": "mode",
+        "type": "select",
+        "currentValue": "build",
+        "options": [
+         {
+          "value": "build",
+          "name": "build",
+          "description": "The default agent. Executes tools based on configured permissions."
+         },
+         {
+          "value": "plan",
+          "name": "plan",
+          "description": "Plan mode. Disallows all edit tools."
+         }
+        ]
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "dir": "in",
+   "line": {
+    "jsonrpc": "2.0",
+    "id": 4,
+    "result": {
+     "configOptions": [
+      {
+       "id": "model",
+       "name": "Model",
+       "category": "model",
+       "type": "select",
+       "currentValue": "bvnollama/glm-5.3-flash:cloud",
+       "options": [
+        {
+         "value": "bvnollama/glm-5.3-flash:cloud",
+         "name": "Ollama via the C1a listener/GLM 5.3 flash (cloud)"
+        },
+        {
+         "value": "bvnollama/minicpm5-custom:latest",
+         "name": "Ollama via the C1a listener/minicpm5 local"
+        }
+       ]
+      },
+      {
+       "id": "mode",
+       "name": "Session Mode",
+       "category": "mode",
+       "type": "select",
+       "currentValue": "build",
+       "options": [
+        {
+         "value": "build",
+         "name": "build",
+         "description": "The default agent. Executes tools based on configured permissions."
+        },
+        {
+         "value": "plan",
+         "name": "plan",
+         "description": "Plan mode. Disallows all edit tools."
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "dir": "out",
+   "line": {
+    "jsonrpc": "2.0",
+    "id": 5,
+    "method": "session/prompt",
+    "params": {
+     "sessionId": "SESSION-A",
+     "prompt": [
+      {
+       "type": "text",
+       "text": "Reply with the single word ready."
+      }
+     ]
+    }
+   }
+  },
+  {
+   "dir": "in",
+   "line": {
+    "jsonrpc": "2.0",
+    "method": "session/update",
+    "params": {
+     "sessionId": "SESSION-A",
+     "update": {
+      "sessionUpdate": "agent_message_chunk",
+      "messageId": "msg_175626ad60014PAuMdG7ksduIa",
+      "content": {
+       "type": "text",
+       "text": "ready"
+      }
+     }
+    }
+   }
+  },
+  {
+   "dir": "in",
+   "line": {
+    "jsonrpc": "2.0",
+    "id": 5,
+    "result": {
+     "stopReason": "end_turn",
+     "usage": {
+      "inputTokens": 1951,
+      "outputTokens": 98,
+      "totalTokens": 2055,
+      "cachedReadTokens": 6
+     },
+     "_meta": {}
+    }
+   }
+  },
+  {
+   "dir": "out",
+   "line": {
+    "jsonrpc": "2.0",
+    "id": 6,
+    "method": "session/prompt",
+    "params": {
+     "sessionId": "SESSION-B",
+     "prompt": [
+      {
+       "type": "text",
+       "text": "Reply with the single word ready."
+      }
+     ]
+    }
+   }
+  },
+  {
+   "dir": "in",
+   "line": {
+    "jsonrpc": "2.0",
+    "method": "session/update",
+    "params": {
+     "sessionId": "SESSION-B",
+     "update": {
+      "sessionUpdate": "agent_message_chunk",
+      "messageId": "msg_175627f520013o5mtfc3yNcyns",
+      "content": {
+       "type": "text",
+       "text": "ready"
+      }
+     }
+    }
+   }
+  },
+  {
+   "dir": "in",
+   "line": {
+    "jsonrpc": "2.0",
+    "id": 6,
+    "result": {
+     "stopReason": "end_turn",
+     "usage": {
+      "inputTokens": 1910,
+      "outputTokens": 17,
+      "totalTokens": 1927
+     },
+     "_meta": {}
+    }
+   }
+  },
+  {
+   "dir": "out",
+   "line": {
+    "jsonrpc": "2.0",
+    "id": 7,
+    "method": "session/prompt",
+    "params": {
+     "sessionId": "SESSION-A",
+     "prompt": [
+      {
+       "type": "text",
+       "text": "Reply with the single word ready."
+      }
+     ]
+    }
+   }
+  },
+  {
+   "dir": "in",
+   "line": {
+    "jsonrpc": "2.0",
+    "method": "session/update",
+    "params": {
+     "sessionId": "SESSION-A",
+     "update": {
+      "sessionUpdate": "agent_message_chunk",
+      "messageId": "msg_175628896001PMY9gJP7jxNx1X",
+      "content": {
+       "type": "text",
+       "text": "ready"
+      }
+     }
+    }
+   }
+  },
+  {
+   "dir": "in",
+   "line": {
+    "jsonrpc": "2.0",
+    "id": 7,
+    "result": {
+     "stopReason": "end_turn",
+     "usage": {
+      "inputTokens": 20,
+      "outputTokens": 67,
+      "totalTokens": 2042,
+      "cachedReadTokens": 1955
+     },
+     "_meta": {}
+    }
+   }
+  },
+  {
+   "dir": "out",
+   "line": {
+    "jsonrpc": "2.0",
+    "id": 8,
+    "method": "session/prompt",
+    "params": {
+     "sessionId": "SESSION-A",
+     "prompt": [
+      {
+       "type": "text",
+       "text": "Reply with the single word ready."
+      }
+     ]
+    }
+   }
+  },
+  {
+   "dir": "out",
+   "line": {
+    "jsonrpc": "2.0",
+    "id": 9,
+    "method": "session/prompt",
+    "params": {
+     "sessionId": "SESSION-B",
+     "prompt": [
+      {
+       "type": "text",
+       "text": "Reply with the single word ready."
+      }
+     ]
+    }
+   }
+  },
+  {
+   "dir": "in",
+   "line": {
+    "jsonrpc": "2.0",
+    "method": "session/update",
+    "params": {
+     "sessionId": "SESSION-A",
+     "update": {
+      "sessionUpdate": "agent_message_chunk",
+      "messageId": "msg_1756290e80014M6taAAhPY5S4q",
+      "content": {
+       "type": "text",
+       "text": "ready"
+      }
+     }
+    }
+   }
+  },
+  {
+   "dir": "in",
+   "line": {
+    "jsonrpc": "2.0",
+    "id": 8,
+    "result": {
+     "stopReason": "end_turn",
+     "usage": {
+      "inputTokens": 20,
+      "outputTokens": 31,
+      "totalTokens": 2024,
+      "cachedReadTokens": 1973
+     },
+     "_meta": {}
+    }
+   }
+  },
+  {
+   "dir": "in",
+   "line": {
+    "jsonrpc": "2.0",
+    "method": "session/update",
+    "params": {
+     "sessionId": "SESSION-B",
+     "update": {
+      "sessionUpdate": "agent_message_chunk",
+      "messageId": "msg_1756290eb001SFNZIOzEy9ionw",
+      "content": {
+       "type": "text",
+       "text": "ready"
+      }
+     }
+    }
+   }
+  },
+  {
+   "dir": "in",
+   "line": {
+    "jsonrpc": "2.0",
+    "id": 9,
+    "result": {
+     "stopReason": "end_turn",
+     "usage": {
+      "inputTokens": 1936,
+      "outputTokens": 14,
+      "totalTokens": 1950
+     },
+     "_meta": {}
+    }
+   }
+  }
+ ],
+ "provider_requests": [
+  {
+   "n": 1,
+   "session": "SESSION-A",
+   "request_line": "POST /v1/chat/completions",
+   "model": "minicpm5-custom:latest",
+   "message_roles": [
+    "system",
+    "user",
+    "user"
+   ],
+   "header_names": [
+    "Authorization",
+    "Content-Type",
+    "User-Agent",
+    "x-opencode-session-id",
+    "x-session-affinity",
+    "x-session-id",
+    "Connection",
+    "Accept",
+    "Host",
+    "Accept-Encoding",
+    "Content-Length"
+   ]
+  },
+  {
+   "n": 2,
+   "session": "SESSION-A",
+   "request_line": "POST /v1/chat/completions",
+   "model": "minicpm5-custom:latest",
+   "message_roles": [
+    "system",
+    "user"
+   ],
+   "header_names": [
+    "Authorization",
+    "Content-Type",
+    "User-Agent",
+    "x-opencode-session-id",
+    "x-session-affinity",
+    "x-session-id",
+    "Connection",
+    "Accept",
+    "Host",
+    "Accept-Encoding",
+    "Content-Length"
+   ]
+  },
+  {
+   "n": 3,
+   "session": "SESSION-B",
+   "request_line": "POST /v1/chat/completions",
+   "model": "minicpm5-custom:latest",
+   "message_roles": [
+    "system",
+    "user",
+    "user"
+   ],
+   "header_names": [
+    "Authorization",
+    "Content-Type",
+    "User-Agent",
+    "x-opencode-session-id",
+    "x-session-affinity",
+    "x-session-id",
+    "Connection",
+    "Accept",
+    "Host",
+    "Accept-Encoding",
+    "Content-Length"
+   ]
+  },
+  {
+   "n": 4,
+   "session": "SESSION-B",
+   "request_line": "POST /v1/chat/completions",
+   "model": "glm-5.3-flash:cloud",
+   "message_roles": [
+    "system",
+    "user"
+   ],
+   "header_names": [
+    "Authorization",
+    "Content-Type",
+    "User-Agent",
+    "x-opencode-session-id",
+    "x-session-affinity",
+    "x-session-id",
+    "Connection",
+    "Accept",
+    "Host",
+    "Accept-Encoding",
+    "Content-Length"
+   ]
+  },
+  {
+   "n": 5,
+   "session": "SESSION-A",
+   "request_line": "POST /v1/chat/completions",
+   "model": "minicpm5-custom:latest",
+   "message_roles": [
+    "system",
+    "user",
+    "assistant",
+    "user"
+   ],
+   "header_names": [
+    "Authorization",
+    "Content-Type",
+    "User-Agent",
+    "x-opencode-session-id",
+    "x-session-affinity",
+    "x-session-id",
+    "Connection",
+    "Accept",
+    "Host",
+    "Accept-Encoding",
+    "Content-Length"
+   ]
+  },
+  {
+   "n": 6,
+   "session": "SESSION-A",
+   "request_line": "POST /v1/chat/completions",
+   "model": "minicpm5-custom:latest",
+   "message_roles": [
+    "system",
+    "user",
+    "assistant",
+    "user",
+    "assistant",
+    "user"
+   ],
+   "header_names": [
+    "Authorization",
+    "Content-Type",
+    "User-Agent",
+    "x-opencode-session-id",
+    "x-session-affinity",
+    "x-session-id",
+    "Connection",
+    "Accept",
+    "Host",
+    "Accept-Encoding",
+    "Content-Length"
+   ]
+  },
+  {
+   "n": 7,
+   "session": "SESSION-B",
+   "request_line": "POST /v1/chat/completions",
+   "model": "glm-5.3-flash:cloud",
+   "message_roles": [
+    "system",
+    "user",
+    "assistant",
+    "user"
+   ],
+   "header_names": [
+    "Authorization",
+    "Content-Type",
+    "User-Agent",
+    "x-opencode-session-id",
+    "x-session-affinity",
+    "x-session-id",
+    "Connection",
+    "Accept",
+    "Host",
+    "Accept-Encoding",
+    "Content-Length"
+   ]
+  }
+ ]
+}

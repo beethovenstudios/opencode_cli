@@ -1,0 +1,9 @@
+{"event":"system","sessionID":"SESSION-1","model":"glm-5.3-flash-free","providerID":"opencode","system_parts":1,"system_chars":9634}
+{"event":"before","tool":"bvn_echo","sessionID":"SESSION-1","callID":"CALL-ECHO-1","args":{"text":"HELLO-C5O-1"}}
+{"event":"after","tool":"bvn_echo","sessionID":"SESSION-1","callID":"CALL-ECHO-1","args":{"text":"HELLO-C5O-1","_bvn_ticket":"TICKET-0001"}}
+{"event":"before","tool":"task","sessionID":"SESSION-1","callID":"CALL-TASK-1","args":{"command":"Sequential tool test via bvn tools, read, webfetch","prompt":"Do the steps one at a time and report what each tool returned.","subagent_type":"general","description":"Run 3 tool steps and report results"}}
+{"event":"system","sessionID":"SESSION-2","parentID":"SESSION-1","model":"glm-5.3-flash-free","providerID":"opencode","system_parts":1,"system_chars":9634}
+{"event":"before","tool":"bvn_echo","sessionID":"SESSION-2","parentID":"SESSION-1","callID":"CALL-ECHO-2","args":{"text":"HELLO-C5O-SUB"}}
+{"event":"after","tool":"bvn_echo","sessionID":"SESSION-2","parentID":"SESSION-1","callID":"CALL-ECHO-2","args":{"text":"HELLO-C5O-SUB","_bvn_ticket":"TICKET-0001"}}
+{"event":"before","tool":"read","sessionID":"SESSION-2","parentID":"SESSION-1","callID":"CALL-READ-2","args":{"filePath":"<session>\\notes.txt"}}
+{"event":"before","tool":"webfetch","sessionID":"SESSION-2","parentID":"SESSION-1","callID":"CALL-FETCH-2","args":{"url":"https://example.com","format":"markdown"}}

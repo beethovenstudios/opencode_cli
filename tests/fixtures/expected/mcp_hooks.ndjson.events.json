@@ -1,0 +1,149 @@
+{
+  "events": [
+    {
+      "call": {
+        "caller": "call-1",
+        "hook": "context"
+      }
+    },
+    {
+      "call": {
+        "args": {
+          "text": "HELLO-C5O-1"
+        },
+        "call_id": "CALL-ECHO-1",
+        "caller": "call-1",
+        "coordinator_call": "call-1",
+        "hook": "tool",
+        "mcp_server": "bvn",
+        "rewrite_key": "",
+        "served": "echo",
+        "served_args": {},
+        "served_tool": "",
+        "spawn": "",
+        "tool": "bvn_echo"
+      }
+    },
+    {
+      "call": {
+        "call_id": "CALL-ECHO-1",
+        "caller": "call-1",
+        "hook": "after_tool",
+        "tool": "bvn_echo"
+      }
+    },
+    {
+      "call": {
+        "args": {
+          "command": "Sequential tool test via bvn tools, read, webfetch",
+          "description": "Run 3 tool steps and report results",
+          "prompt": "Do the steps one at a time and report what each tool returned.",
+          "subagent_type": "general"
+        },
+        "call_id": "CALL-TASK-1",
+        "caller": "call-1",
+        "coordinator_call": "call-1",
+        "hook": "tool",
+        "mcp_server": "",
+        "rewrite_key": "",
+        "served": "",
+        "served_args": {},
+        "served_tool": "",
+        "spawn": "general",
+        "tool": "task"
+      }
+    },
+    {
+      "call": {
+        "caller": "call-1",
+        "hook": "context"
+      }
+    },
+    {
+      "call": {
+        "args": {
+          "text": "HELLO-C5O-SUB"
+        },
+        "call_id": "CALL-ECHO-2",
+        "caller": "call-1",
+        "hook": "tool",
+        "mcp_server": "bvn",
+        "rewrite_key": "",
+        "served": "echo",
+        "served_args": {},
+        "served_tool": "",
+        "spawn": "",
+        "tool": "bvn_echo"
+      }
+    },
+    {
+      "call": {
+        "call_id": "CALL-ECHO-2",
+        "caller": "call-1",
+        "hook": "after_tool",
+        "tool": "bvn_echo"
+      }
+    },
+    {
+      "call": {
+        "args": {
+          "filePath": "<session>\\notes.txt"
+        },
+        "call_id": "CALL-READ-2",
+        "caller": "call-1",
+        "hook": "tool",
+        "mcp_server": "",
+        "rewrite_key": "filePath",
+        "served": "",
+        "served_args": {
+          "path": "<session>\\notes.txt"
+        },
+        "served_tool": "read_file",
+        "spawn": "",
+        "tool": "read"
+      }
+    },
+    {
+      "call": {
+        "args": {
+          "format": "markdown",
+          "url": "https://example.com"
+        },
+        "call_id": "CALL-FETCH-2",
+        "caller": "call-1",
+        "hook": "tool",
+        "mcp_server": "",
+        "rewrite_key": "",
+        "served": "",
+        "served_args": {
+          "url": "https://example.com"
+        },
+        "served_tool": "web",
+        "spawn": "",
+        "tool": "webfetch"
+      }
+    }
+  ],
+  "failure": "",
+  "learned": {},
+  "logged": [],
+  "state": {
+    "call_timeout_s": 0,
+    "pending": {},
+    "server": "bvn",
+    "sessions": {
+      "SESSION-1": {
+        "call": "call-1",
+        "coordinator": true,
+        "model": "opencode/glm-5.3-flash-free",
+        "offered": [
+          "opencode/glm-5.3-flash-free"
+        ],
+        "reply": "",
+        "seen": [],
+        "server": "bvn"
+      }
+    }
+  },
+  "then": null
+}
