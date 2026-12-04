@@ -7,6 +7,8 @@
         "web_opencode_cli__models_on": "OpenCode が応答するモデル",
         "web_opencode_cli__models_on_help": "ルートはチェックしたモデルに対してのみ作られます。最初にチェックされているのは無料のモデルだけです。OpenCode 経由の有料モデルは数回のリクエストでプランを使い切ります。後から現れたモデルはチェックなしで始まります。ご自身のルートは、チェックの有無にかかわらず維持されます。",
         "web_opencode_cli__allow_pay_as_you_go": "従量課金を許可",
-        "web_opencode_cli__allow_pay_as_you_go_help": "プランが失効したモデルを従量課金で使います。オフの場合、プランが失効したモデルは提供されません。次回の読み込みから反映されます。"
+        "web_opencode_cli__allow_pay_as_you_go_help": "プランが失効したモデルを従量課金で使います。オフの場合、プランが失効したモデルは提供されません。次回の読み込みから反映されます。",
+        "web_opencode_cli__display_name": "OpenCode",
+        "web_opencode_cli__notice": "この CLI は、モデル一覧とダウンロードしたツールをキャッシュフォルダー ~/.cache/opencode に保存します。すでにお持ちのログインを使い、ログはそのログインの隣、ご自身の OpenCode データフォルダーに書き込みます。セッションはセッションフォルダーに保存され、フォルダーとともに削除されます。"
     }
 }

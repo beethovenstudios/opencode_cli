@@ -8,7 +8,7 @@
   "update_auto": true,
   "search_dirs": { "windows": ["%USERPROFILE%\\.opencode\\bin", "%APPDATA%\\npm\\node_modules\\opencode-ai\\bin"],
                    "posix": ["~/.opencode/bin"] },
-  "notice": "This CLI keeps its list of models and the tools it downloads in your cache folder, ~/.cache/opencode; it uses the login you already have, and writes its logs beside that login in your own OpenCode data folder; its sessions are kept in the session folder and go with it.",
+  "notice": true,
   "login_args": ["auth", "login"],
   "status_args": [],
   "list_models_args": ["models", "--verbose"],

@@ -11,7 +11,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import { facts as pluginFacts, manifest } from "./cli_server.mjs";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { pluginDir } from "./cli_server.mjs";
 import {
@@ -21,7 +21,11 @@ import {
 } from "./rig.mjs";
 import { AcpReplay } from "./acp_replay.mjs";
 
-const NOTICE_KEY = "notice";
+const NOTICE_KEY = "web_opencode_cli__notice";
+const NAME_KEY = "web_opencode_cli__display_name";
+
+/** Every language folder of the plugin's packs, each with what its web.json holds under the key (undefined: the key is missing). */
+const packWords = (key) => readdirSync(join(pluginDir, "localization")).map((lang) => [lang, JSON.parse(readFileSync(join(pluginDir, "localization", lang, "web.json"), "utf8")).web?.[key]]);
 
 /** The shared names of the facts' model table: id to name, for each entry that names one. */
 const tableNames = (facts = pluginFacts()) => Object.fromEntries((facts.models ?? []).filter((one) => typeof one?.id === "string" && typeof one.name === "string").map((one) => [one.id, one.name]));
@@ -104,7 +108,7 @@ test("OpencodeCli.ItsRoutesAreTheOnesTheOldEngineGenerated", () =>
       assert.equal(route.base_url, "");
       assert.equal(route.keeps_conversation, true, "OpenCode carries a conversation as one session of its process");
       assert.ok(route.concurrent_requests >= 1 << 20, "the one process carries every call, so none is cut");
-      assert.equal(route.notice, facts[NOTICE_KEY]);
+      assert.ok(!("notice" in route), "a route carries no notice; the account holds it");
     }
   }));
 
@@ -281,8 +285,10 @@ test("OpencodeCli.ItsAccountOffersLoginAndNoRefreshAndOffersAnInstallOnlyWhereIt
     const status = (await rig.engine.ask("account", "status", {})).body;
     assert.equal(status.login, true, "the account offers no login");
     assert.equal(status.refresh, false, "the account offers a refresh, which OpenCode has no model-list command for");
-    assert.equal(status.display_name, "OpenCode");
-    assert.equal(status.notice, pluginFacts()[NOTICE_KEY]);
+    assert.equal(status.display_name, NAME_KEY);
+    assert.equal(status.notice[0].key, NOTICE_KEY);
+    assert.equal(packWords(NAME_KEY).find(([lang]) => lang === "en")[1], "OpenCode");
+    for (const [lang, text] of packWords(NAME_KEY)) assert.ok(typeof text === "string" && text.length > 0, `${lang} pack holds no display name`);
     const { argv } = (await rig.engine.ask("account", "install_argv", {})).body;
     assert.equal(status.install, Array.isArray(argv) && argv.length > 0, "the account's offer of an install and its install question disagree");
   }));
@@ -1038,11 +1044,13 @@ test("OpencodeCli.TheManifestSourcesNameTheFolderMoves", () => {
 // facts carry the sentence the Endpoints panel shows about it, and the account hands it to the panel.
 test("OpencodeCli.ItsFactsDeclareTheirNotice", () =>
   withPlugin({}, async (rig) => {
-    const notice = pluginFacts().notice;
+    assert.equal(pluginFacts().notice, true);
+    for (const [lang, text] of packWords(NOTICE_KEY)) assert.equal(typeof text, "string", `${lang} pack holds no notice`);
+    const notice = packWords(NOTICE_KEY).find(([lang]) => lang === "en")[1];
     assert.ok(notice.includes("~/.cache/opencode"), notice);
     assert.ok(notice.includes("session folder"), notice);
     assert.ok(notice.includes("log"), notice);
-    assert.equal((await rig.engine.ask("account", "status", {})).body.notice, notice, "the panel is not shown the plugin's notice");
+    assert.equal((await rig.engine.ask("account", "status", {})).body.notice[0].key, NOTICE_KEY, "the panel is not given the plugin's notice key");
   }));
 
 // A plain call on the server mode sends its whole prompt with its call and never sets a turn context, so its gate asks for context only for a

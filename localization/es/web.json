@@ -7,6 +7,8 @@
         "web_opencode_cli__models_on": "Modelos que responde OpenCode",
         "web_opencode_cli__models_on_help": "Solo se crea una ruta para un modelo marcado. Al principio solo están marcados los modelos gratuitos: un modelo de pago a través de OpenCode agota su plan en pocas solicitudes. Un modelo que aparece más tarde empieza sin marcar. Tus propias rutas se conservan estén marcadas o no.",
         "web_opencode_cli__allow_pay_as_you_go": "Permitir pago por uso",
-        "web_opencode_cli__allow_pay_as_you_go_help": "Usar un modelo cuyo plan ha caducado, facturado por uso. Desactivado: un modelo cuyo plan caducó no se ofrece. Se aplica desde la próxima carga."
+        "web_opencode_cli__allow_pay_as_you_go_help": "Usar un modelo cuyo plan ha caducado, facturado por uso. Desactivado: un modelo cuyo plan caducó no se ofrece. Se aplica desde la próxima carga.",
+        "web_opencode_cli__display_name": "OpenCode",
+        "web_opencode_cli__notice": "Esta CLI guarda su lista de modelos y las herramientas que descarga en su carpeta de caché, ~/.cache/opencode; usa el inicio de sesión que ya tiene y escribe sus registros junto a ese inicio de sesión, en su propia carpeta de datos de OpenCode; sus sesiones se guardan en la carpeta de sesión y desaparecen con ella."
     }
 }

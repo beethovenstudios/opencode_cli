@@ -7,6 +7,8 @@
         "web_opencode_cli__models_on": "OpenCode 响应的模型",
         "web_opencode_cli__models_on_help": "只为已勾选的模型创建路由。起初只勾选免费模型：通过 OpenCode 使用付费模型，几次请求就会用完套餐。之后新出现的模型起初不勾选。无论是否勾选，你自己的路由都会保留。",
         "web_opencode_cli__allow_pay_as_you_go": "允许按量付费",
-        "web_opencode_cli__allow_pay_as_you_go_help": "使用套餐已失效的模型，按用量计费。关闭时，套餐已失效的模型不会提供。下次加载起生效。"
+        "web_opencode_cli__allow_pay_as_you_go_help": "使用套餐已失效的模型，按用量计费。关闭时，套餐已失效的模型不会提供。下次加载起生效。",
+        "web_opencode_cli__display_name": "OpenCode",
+        "web_opencode_cli__notice": "此 CLI 把它的模型列表和下载的工具保存在您的缓存文件夹 ~/.cache/opencode 中；它使用您已有的登录，并把日志写在该登录旁边，即您自己的 OpenCode 数据文件夹中；它的会话保存在会话文件夹中，并随该文件夹一起删除。"
     }
 }

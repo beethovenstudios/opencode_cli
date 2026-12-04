@@ -7,6 +7,8 @@
         "web_opencode_cli__models_on": "Modelli a cui risponde OpenCode",
         "web_opencode_cli__models_on_help": "Una rotta viene creata solo per un modello selezionato. All'inizio sono selezionati solo i modelli gratuiti: un modello a pagamento tramite OpenCode esaurisce il piano in poche richieste. Un modello che compare più tardi parte non selezionato. Le tue rotte restano, qualunque cosa sia selezionata.",
         "web_opencode_cli__allow_pay_as_you_go": "Consenti il pagamento a consumo",
-        "web_opencode_cli__allow_pay_as_you_go_help": "Usa un modello il cui piano è scaduto, addebitato a consumo. Disattivato: un modello il cui piano è scaduto non viene offerto. Ha effetto dal prossimo caricamento."
+        "web_opencode_cli__allow_pay_as_you_go_help": "Usa un modello il cui piano è scaduto, addebitato a consumo. Disattivato: un modello il cui piano è scaduto non viene offerto. Ha effetto dal prossimo caricamento.",
+        "web_opencode_cli__display_name": "OpenCode",
+        "web_opencode_cli__notice": "Questa CLI conserva il suo elenco di modelli e gli strumenti che scarica nella sua cartella della cache, ~/.cache/opencode; usa l'accesso che ha già e scrive i suoi log accanto a quell'accesso, nella sua cartella dati di OpenCode; le sue sessioni sono conservate nella cartella di sessione e scompaiono con essa."
     }
 }

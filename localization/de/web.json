@@ -7,6 +7,8 @@
         "web_opencode_cli__models_on": "Modelle, die OpenCode beantwortet",
         "web_opencode_cli__models_on_help": "Nur für ein angehaktes Modell wird eine Route angelegt. Zunächst sind nur die kostenlosen Modelle angehakt: Ein kostenpflichtiges Modell über OpenCode verbraucht den Tarif nach wenigen Anfragen. Ein Modell, das später neu erscheint, beginnt nicht angehakt. Deine eigenen Routen bleiben erhalten, egal was angehakt ist.",
         "web_opencode_cli__allow_pay_as_you_go": "Nutzungsabhängige Abrechnung erlauben",
-        "web_opencode_cli__allow_pay_as_you_go_help": "Ein Modell nutzen, dessen Tarif abgelaufen ist, abgerechnet pro Nutzung. Aus: Ein Modell mit abgelaufenem Tarif wird nicht angeboten. Gilt ab dem nächsten Laden."
+        "web_opencode_cli__allow_pay_as_you_go_help": "Ein Modell nutzen, dessen Tarif abgelaufen ist, abgerechnet pro Nutzung. Aus: Ein Modell mit abgelaufenem Tarif wird nicht angeboten. Gilt ab dem nächsten Laden.",
+        "web_opencode_cli__display_name": "OpenCode",
+        "web_opencode_cli__notice": "Diese CLI speichert ihre Modellliste und die Werkzeuge, die sie herunterlädt, in Ihrem Cache-Ordner ~/.cache/opencode; sie nutzt die Anmeldung, die Sie bereits haben, und schreibt ihre Logs neben diese Anmeldung in Ihren eigenen OpenCode-Datenordner; ihre Sitzungen liegen im Sitzungsordner und verschwinden mit ihm."
     }
 }

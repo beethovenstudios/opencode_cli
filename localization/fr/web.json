@@ -7,6 +7,8 @@
         "web_opencode_cli__models_on": "Modèles auxquels OpenCode répond",
         "web_opencode_cli__models_on_help": "Une route n'est créée que pour un modèle coché. Au départ, seuls les modèles gratuits sont cochés : un modèle payant via OpenCode épuise son forfait en quelques requêtes. Un modèle qui apparaît plus tard démarre décoché. Vos propres routes sont conservées, cochées ou non.",
         "web_opencode_cli__allow_pay_as_you_go": "Autoriser le paiement à l'usage",
-        "web_opencode_cli__allow_pay_as_you_go_help": "Utiliser un modèle dont l'abonnement a expiré, facturé à l'usage. Désactivé : un modèle dont l'abonnement a expiré n'est pas proposé. Pris en compte dès le prochain chargement."
+        "web_opencode_cli__allow_pay_as_you_go_help": "Utiliser un modèle dont l'abonnement a expiré, facturé à l'usage. Désactivé : un modèle dont l'abonnement a expiré n'est pas proposé. Pris en compte dès le prochain chargement.",
+        "web_opencode_cli__display_name": "OpenCode",
+        "web_opencode_cli__notice": "Cette CLI conserve sa liste de modèles et les outils qu'elle télécharge dans votre dossier de cache, ~/.cache/opencode ; elle utilise la connexion que vous avez déjà et écrit ses journaux à côté de cette connexion, dans votre propre dossier de données OpenCode ; ses sessions sont conservées dans le dossier de session et disparaissent avec lui."
     }
 }
