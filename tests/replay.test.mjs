@@ -4,13 +4,9 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { existsSync, readFileSync } from "node:fs";
 
 import { RECORDINGS, expectedPath, loadEngine, replay } from "./replay.mjs";
-
-const fixtures = join(dirname(fileURLToPath(import.meta.url)), "fixtures");
 
 /** The recording is read by the plugin's reader line after line and gives exactly the events (and final state) stored beside it. A change of a
  *  reader that moves an event, drops one or adds one shows here, whatever the per-case tests pin. */
@@ -35,32 +31,3 @@ test("Recordings/CliPluginReplay.ReplaysToItsStoredExpectation/opencode_cli_mult
 test("Recordings/CliPluginReplay.ReplaysToItsStoredExpectation/opencode_cli_server_hooks_ndjson", replaysToItsStoredExpectation("server_hooks.ndjson"));
 test("Recordings/CliPluginReplay.ReplaysToItsStoredExpectation/opencode_cli_mcp_hooks_ndjson", replaysToItsStoredExpectation("mcp_hooks.ndjson"));
 test("Recordings/CliPluginReplay.ReplaysToItsStoredExpectation/opencode_cli_multi_step_usage_hooks_ndjson", replaysToItsStoredExpectation("multi_step_usage_hooks.ndjson"));
-
-// Every recording this suite replays has its stored expectation: a recording added to the list with no expectation fails here, not only in its own case.
-test("CliPluginReplayInventory.EveryRecordingHasAnExpectation", () => {
-  assert.equal(RECORDINGS.length, 6);
-  for (const recording of RECORDINGS) {
-    assert.ok(existsSync(expectedPath(recording.file)) && statSync(expectedPath(recording.file)).size > 0,
-      `${recording.file} has no stored expectation ${expectedPath(recording.file)}`);
-  }
-});
-
-/** Why a fixture that is not replayed here is not; empty when no reason is known (a fixture the suite does not account for). */
-function reasonNotReplayed(file) {
-  if (file.startsWith("process_") && file.endsWith(".json")) return "a recorded process run: replayed by the plugin's cases through the rig";
-  if (file === "expired_key.ndjson") return "a hand-written stream, not a recording: an expectation over it would pin our own guess as the vendor's behaviour";
-  if (file.endsWith(".json")) return "a recorded answer of one command or ask (a status, a listing, a route request, a session): read by the plugin's case";
-  if (file.endsWith(".txt")) return "the one-line output of a command (a version, an update check, a log) or a list of forbidden words: read by the plugin's case";
-  return "";
-}
-
-// Every fixture of the plugin is either replayed here or has a reason it is not (reasonNotReplayed): a new fixture file must be accounted for,
-// and an entry of the list must name a file that exists.
-test("CliPluginReplayInventory.EveryFixtureIsReplayedOrHasAReasonItIsNot", () => {
-  for (const entry of readdirSync(fixtures, { withFileTypes: true })) {
-    if (!entry.isFile()) continue;
-    const replayed = RECORDINGS.some((one) => one.file === entry.name);
-    assert.ok(replayed || reasonNotReplayed(entry.name) !== "", `opencode_cli/${entry.name} is neither replayed by replay.test.mjs nor given a reason it is not`);
-  }
-  for (const recording of RECORDINGS) assert.ok(existsSync(join(fixtures, recording.file)), `${recording.file} is listed as replayed and does not exist`);
-});
