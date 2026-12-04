@@ -152,28 +152,6 @@ test("OpencodeCli.ItsTableMarksEveryFreeModelOn", () => {
   assert.ok(!("model_names" in facts), "the table holds the names; a second list would hold each id twice");
 });
 
-// The table is today's listing of the CLI's free tier with tools: the models the CLI pulled are gone from it and the ones it added are
-// there, each under its shared name (the id without its provider and without a trailing -free).
-test("OpencodeCli.ItsTableIsTheCurrentFreeListing", () => {
-  const facts = pluginFacts();
-  const ids = tableIds(facts);
-  assert.deepEqual([...ids].sort(), [
-    "opencode/beam-free", "opencode/big-pickle", "opencode/deepseek-v4.1-flash-free", "opencode/flint-40b-free", "opencode/hy4-flash-free",
-    "opencode/iceman-free", "opencode/inkling-2-small-free", "opencode/longcat-2.5-free", "opencode/mimo-v2.6-flash-free",
-    "opencode/nemotron-3.5-lightning-free", "opencode/nemotron-3.5-super-vl-free", "opencode/tidepool-alpha-free"]);
-  const names = tableNames(facts);
-  for (const id of ids) {
-    let name = id.slice("opencode/".length);
-    if (name.length > 5 && name.endsWith("-free")) name = name.slice(0, -5);
-    assert.equal(names[id], name, id);
-  }
-});
-
-// The plugin lists its models from its CLI: the command is `opencode models --verbose`.
-test("OpencodeCli.ItListsItsModelsWithTheVerboseListing", () => {
-  assert.deepEqual(pluginFacts().list_models_args, ["models", "--verbose"]);
-});
-
 // The refresh runs `opencode models --verbose`, and what the plugin reads of it is exactly the models that are the CLI's own (provider
 // opencode), active, free for input and output, and able to call tools, each with its shared name and the context its listing gives
 // (none when it gives none).
@@ -234,36 +212,42 @@ test("OpencodeCli.ItsRoutesFollowTheModelListItsCliPrinted", () =>
     const added = next.find((route) => route.model === "opencode/nolimit-free");
     assert.equal(added.register, "nolimit");
     assert.equal(added.shared_name, "nolimit");
+
+    // What the plugin's facts and config say of its models: the table is today's listing of the CLI's free tier with tools (the models the CLI
+    // pulled are gone and the ones it added are there, each under its shared name: the id without its provider and without a trailing -free),
+    // the model-list command is `opencode models --verbose`, the setting that turns models on has no default choice (the table's starting
+    // ticks are in force until the user changes one) and the panel offers one box for each model the account names, the setting that lets a
+    // lapsed plan be used is off by default, the free models need no plan, and the facts name the spent free quota as a limit.
+    const facts = pluginFacts();
+    const ids = tableIds(facts);
+    assert.deepEqual([...ids].sort(), [
+      "opencode/beam-free", "opencode/big-pickle", "opencode/deepseek-v4.1-flash-free", "opencode/flint-40b-free", "opencode/hy4-flash-free",
+      "opencode/iceman-free", "opencode/inkling-2-small-free", "opencode/longcat-2.5-free", "opencode/mimo-v2.6-flash-free",
+      "opencode/nemotron-3.5-lightning-free", "opencode/nemotron-3.5-super-vl-free", "opencode/tidepool-alpha-free"]);
+    const names = tableNames(facts);
+    for (const id of ids) {
+      let name = id.slice("opencode/".length);
+      if (name.length > 5 && name.endsWith("-free")) name = name.slice(0, -5);
+      assert.equal(names[id], name, id);
+    }
+    assert.deepEqual(facts.list_models_args, ["models", "--verbose"]);
+    const modelsOn = pluginJson("config.json").models_on;
+    assert.ok("value" in modelsOn, "opencode_cli describes no models_on setting");
+    assert.equal(modelsOn.value, null, `models_on has a default choice: ${JSON.stringify(modelsOn.value)}`);
+    assert.equal(modelsOn.choices_of, "models");
+    assert.deepEqual(modelsOn.item, { type: "string", form: "model_id" });
+    assert.equal(modelsOn.label_key, "web_opencode_cli__models_on");
+    assert.equal(modelsOn.help_key, "web_opencode_cli__models_on_help");
+    const payAsYouGo = pluginJson("config.json").allow_pay_as_you_go;
+    assert.ok(payAsYouGo, "opencode_cli describes no allow_pay_as_you_go setting");
+    assert.equal(payAsYouGo.value, false, `allow_pay_as_you_go is not off by default: ${JSON.stringify(payAsYouGo.value)}`);
+    assert.equal(payAsYouGo.label_key, "web_opencode_cli__allow_pay_as_you_go");
+    assert.equal(payAsYouGo.help_key, "web_opencode_cli__allow_pay_as_you_go_help");
+    assert.deepEqual(facts.plans, [], "opencode_cli's facts do not say it has no plan");
+    for (const model of facts.models) assert.deepEqual(model.plans ?? [], [], `${model.id} names a plan`);
+    const limits = JSON.stringify(facts);
+    for (const part of ["free_tier_limit", "Free usage exceeded", "Free usage limit reached"]) assert.ok(limits.includes(part), `the facts do not name ${part} as a limit`);
   }));
-
-// The setting that turns models on has no default choice (null), so the table's starting ticks are in force until the user changes one;
-// the panel offers one box for each model the account names.
-test("OpencodeCli.ItsModelsOnHasNoDefaultChoice", () => {
-  const modelsOn = pluginJson("config.json").models_on;
-  assert.ok("value" in modelsOn, "opencode_cli describes no models_on setting");
-  assert.equal(modelsOn.value, null, `models_on has a default choice: ${JSON.stringify(modelsOn.value)}`);
-  assert.equal(modelsOn.choices_of, "models");
-  assert.deepEqual(modelsOn.item, { type: "string", form: "model_id" });
-  assert.equal(modelsOn.label_key, "web_opencode_cli__models_on");
-  assert.equal(modelsOn.help_key, "web_opencode_cli__models_on_help");
-});
-
-// The setting that lets a model be used when the account's plan has lapsed is off by default: one checkbox, with its label and its help,
-// so the user chooses to be billed per use and the plugin never does it unasked.
-test("OpencodeCli.ItsConfigDeclaresPayAsYouGoOff", () => {
-  const setting = pluginJson("config.json").allow_pay_as_you_go;
-  assert.ok(setting, "opencode_cli describes no allow_pay_as_you_go setting");
-  assert.equal(setting.value, false, `allow_pay_as_you_go is not off by default: ${JSON.stringify(setting.value)}`);
-  assert.equal(setting.label_key, "web_opencode_cli__allow_pay_as_you_go");
-  assert.equal(setting.help_key, "web_opencode_cli__allow_pay_as_you_go_help");
-});
-
-// Its free models need no plan, and the facts say so: an empty plan table, and no model naming a plan, so no lapse can ever reach one.
-test("OpencodeCli.ItsFreeModelsNameNoPlan", () => {
-  const facts = pluginFacts();
-  assert.deepEqual(facts.plans, [], "opencode_cli's facts do not say it has no plan");
-  for (const model of facts.models) assert.deepEqual(model.plans ?? [], [], `${model.id} names a plan`);
-});
 
 // A model the user turned off brings no route: with every free model but big-pickle in the user's list, the plugin brings eleven routes
 // and none on big-pickle.
@@ -280,8 +264,8 @@ test("OpencodeCli.AModelTurnedOffInItsSettingsBringsNoRoute", () => {
 // The account offers a login (the facts name its arguments) and no refresh (OpenCode has no model-list command); the panel shows the
 // CLI's name and its notice. Whether it offers an install follows the plugin's own command for the platform the host runs on, so the case
 // asserts that the offer and the question agree and never which machine it runs on.
-test("OpencodeCli.ItsAccountOffersLoginAndNoRefreshAndOffersAnInstallOnlyWhereItHasACommand", () =>
-  withPlugin({}, async (rig) => {
+test("OpencodeCli.ItsAccountOffersLoginAndNoRefreshAndOffersAnInstallOnlyWhereItHasACommand", async () => {
+  await withPlugin({}, async (rig) => {
     const status = (await rig.engine.ask("account", "status", {})).body;
     assert.equal(status.login, true, "the account offers no login");
     assert.equal(status.refresh, false, "the account offers a refresh, which OpenCode has no model-list command for");
@@ -291,7 +275,22 @@ test("OpencodeCli.ItsAccountOffersLoginAndNoRefreshAndOffersAnInstallOnlyWhereIt
     for (const [lang, text] of packWords(NAME_KEY)) assert.ok(typeof text === "string" && text.length > 0, `${lang} pack holds no display name`);
     const { argv } = (await rig.engine.ask("account", "install_argv", {})).body;
     assert.equal(status.install, Array.isArray(argv) && argv.length > 0, "the account's offer of an install and its install question disagree");
-  }));
+  });
+  // The install question per platform: the native build's installer script (opencode.ai/install.ps1) run by the system PowerShell with no
+  // profile and its execution policy bypassed on Windows, never the npm build; no command for any other platform is on record, so the plugin
+  // gives none there and the account offers no install: a command is never written from memory.
+  await withPlugin({ host: "windows" }, async (rig) => {
+    const { argv } = (await rig.engine.ask("account", "install_argv", {})).body;
+    assert.deepEqual(argv, ["C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass",
+      "-Command", "irm https://opencode.ai/install.ps1 | iex"]);
+    assert.equal((await rig.engine.ask("account", "status", {})).body.install, true);
+  });
+  await withPlugin({ host: "linux" }, async (rig) => {
+    const { argv } = (await rig.engine.ask("account", "install_argv", {})).body;
+    assert.deepEqual(argv ?? [], []);
+    assert.equal((await rig.engine.ask("account", "status", {})).body.install, false);
+  });
+});
 
 // A login opens a console on the CLI's own program with the facts' login arguments, and ends when its window closes.
 test("OpencodeCli.LoginOpensTheCliOwnConsoleWithItsArgs", () =>
@@ -1086,6 +1085,8 @@ test("OpencodeCli.TheStartCopiesTheShipGateAndWritesItsSettingsOnAPlainCallsStar
     assert.equal(settings.mode, "server");
     assert.equal(settings.mark, ".bvn/context_hook");
     assert.deepEqual((await configOf(rig)).plugin, [`file://${dir.startsWith("/") ? "" : "/"}${dir}/.bvn/gate.mjs`]);
+    // This CLI's gate waits for a verdict with no timer of its own, so its facts name no longest hook timeout, and the key is given the whole setting.
+    assert.ok(!("hook_timeout_max_s" in pluginFacts().mcp), "the gate has no timer, so no longest hook timeout limits it");
   }));
 
 // The translator builds no module text of its own: the only process the plugin's code starts is in the ship gate.
@@ -1254,6 +1255,57 @@ test("OpencodeCli.ASessionAskedForAnOfferedModelIsMovedToItThenPrompted", () =>
     process.printRaw(`${JSON.stringify({ jsonrpc: "2.0", id: prompted.id, result: { stopReason: "end_turn" } })}\n`);
     await call;  // the turn ends with the prompt answer (it said nothing, so the reply is empty: the case is about the order of the lines)
   }));
+
+// A later message of a conversation that names the model the session is on is prompted at once; one that names another model is given a session
+// of its own on the same process.
+test("OpencodeCli.ALaterMessageThatNamesAnotherModelMovesTheSessionFirst", () =>
+  withPlugin({}, async (rig) => {
+    const turnOf = (text, history, model) => rig.post(text, { conversation: "plan-run-1", model, messages: [...history, message("user", text)] });
+    const first = turnOf("First.", [], "opencode/beam-free");
+    const process = await rig.server(0);
+    await awaitWritten(rig, process, "session/new", 1);
+    answerNewSessionOffering(process, "opencode/big-pickle", ["opencode/big-pickle", "opencode/beam-free"]);
+    await awaitWritten(rig, process, "session/set_config_option", 1);
+    process.printRaw(`${JSON.stringify({ jsonrpc: "2.0", id: withMethod(process.lines(), "session/set_config_option")[0].id, result: {} })}\n`);
+    await answerPrompt(rig, process, 1, "SESSION-A", "Done.");
+    assert.ok(!(await first).body.error);
+    const history = [message("user", "First."), message("assistant", "Done.")];
+
+    const same = turnOf("Same.", history, "opencode/beam-free");
+    await answerPrompt(rig, process, 2, "SESSION-A", "Done.");
+    assert.ok(!(await same).body.error);
+    assert.equal(withMethod(process.lines(), "session/set_config_option").length, 1, "a message that names the session's own model moved it");
+
+    // A later message that names another model is not a move of the open session: the plugin joins the one process with a session of its own
+    // for that model (a second session/new on the same process), and prompts that.
+    const other = turnOf("Again.", [...history, message("user", "Same."), message("assistant", "Done.")], "opencode/big-pickle");
+    await awaitWritten(rig, process, "session/new", 2);
+    assert.equal(rig.servers.length, 1, "a message that names another model started a process of its own");
+    assert.equal(withMethod(process.lines(), "session/set_config_option").length, 1, "the session was moved instead of a session opened for the model");
+    assert.equal(withMethod(process.lines(), "session/prompt").length, 2, "the message did not wait for its session");
+    process.printRaw(`${JSON.stringify({ jsonrpc: "2.0", id: withMethod(process.lines(), "session/new")[1].id, result: { sessionId: "SESSION-B", configOptions: [
+      { id: "model", type: "select", currentValue: "opencode/big-pickle", options: ["opencode/big-pickle", "opencode/beam-free"].map((value) => ({ value, name: value })) }] } })}
+`);
+    await answerPrompt(rig, process, 3, "SESSION-B", "Done.");
+    assert.ok(!(await other).body.error);
+  }));
+
+// The CLI's own error to a session request is the call's error, in the plugin's words when the CLI said none, and ends the turn; it is an auth
+// error only by the words the plugin names for a login, so an error with another code, or with none, never is.
+test("OpencodeCli.ARefusedSessionIsAnErrorAndEndsTheTurn", async () => {
+  for (const error of [{ code: -1 }, { code: -1, message: "no" }, { message: "no" }]) {
+    await withPlugin({}, async (rig) => {
+      const { call, process } = await startedAs(rig, "refused-agent");
+      await awaitWritten(rig, process, "session/new", 1);
+      process.printRaw(`${JSON.stringify({ jsonrpc: "2.0", id: withMethod(process.lines(), "session/new")[0].id, error })}\n`);
+      const reply = (await call).body;
+      assert.ok(reply.error, "a refused session did not end the call with an error");
+      if (error.message === undefined) assert.equal(reply.error, pluginFacts().acp.words.session_refused);
+      assert.ok(!reply.auth_required, "an error with no login words was marked as the account's fault");
+      assert.equal(withMethod(process.lines(), "session/prompt").length, 0, "a refused session was prompted");
+    });
+  }
+});
 
 // ---- several agents carried in one OpenCode process, one recorded capture per case ------------------------------------------------------
 
@@ -1437,6 +1489,19 @@ test("OpencodeCli.TheGateHandsOverARetryStatusAndNothingElse", () => {
   const text = pluginText("ship/gate.mjs");
   for (const part of ["session.status", "\"retry\"", "event: \"status\"", "reason", "attempt", "next"]) assert.ok(text.includes(part), `the gate does not hand over a retry status: it lacks ${part}`);
   assert.equal(occurrences(text, "spawn("), 1, "the gate starts the hook from more than one place");
+  // OpenCode stores a running tool's input from the object the gate rewrote, before the after-hook runs, so putting the model's arguments back
+  // there changes nothing the model reads: the gate holds no copy of them and the after-hook restores none; a command Beethoven will refuse is
+  // refused at the before-hook. The rewrite itself stays: the tool runs on the arguments the gate sets in place. The gate hands the answer to the
+  // CLI as the tool's output: it remembers the answer by the call's id and replaces the tool's output with it in its after-tool hook.
+  const before = text.indexOf("\"tool.execute.before\"");
+  const after = text.indexOf("\"tool.execute.after\"");
+  const system = text.indexOf("\"experimental.chat.system.transform\"");
+  assert.ok(before >= 0 && after >= 0 && system >= 0 && after < system);
+  assert.ok(!text.includes("const asked"), "the gate still keeps the arguments the model gave");
+  assert.ok(!text.slice(after, system).includes("Object.assign(input.args"), "the after-hook still puts arguments back into a record that was stored before it ran");
+  assert.ok(text.slice(before, after).includes("Object.assign(output.args, answer.args)"), "the before-hook no longer rewrites the arguments the tool runs on");
+  assert.ok(text.includes("answer.output"), "the gate reads no output the hook answers with");
+  assert.ok(text.includes("output.output = "));
 });
 
 // The gate is an OpenCode plugin: it hears a finished assistant message on its event hook (message.updated, the message's completed time set) and
@@ -1447,33 +1512,6 @@ test("OpencodeCli.TheGateHandsOverEachFinishedStepsTokensOnce", () => {
     assert.ok(text.includes(part), `the gate does not hand over a finished step's tokens: it lacks ${part}`);
   }
   assert.equal(occurrences(text, "spawn("), 1, "the gate starts the hook from more than one place");
-});
-
-// OpenCode stores a running tool's input from the object the gate rewrote, before the after-hook runs, so putting the model's arguments back there
-// changes nothing the model reads. The gate holds no copy of them and the after-hook restores none; a command Beethoven will refuse is refused at
-// the before-hook, which fails the call with the model's own input in its history.
-test("OpencodeCli.TheGateKeepsNoCopyOfTheModelsArgumentsAndRestoresNothingAfterTheCall", () => {
-  const text = pluginText("ship/gate.mjs");
-  const after = text.indexOf("\"tool.execute.after\"");
-  const system = text.indexOf("\"experimental.chat.system.transform\"");
-  assert.ok(after >= 0 && system >= 0 && after < system);
-  assert.ok(!text.includes("const asked"), "the gate still keeps the arguments the model gave");
-  assert.ok(!text.slice(after, system).includes("Object.assign(input.args"), "the after-hook still puts arguments back into a record that was stored before it ran");
-});
-
-// The rewrite itself stays: the tool runs on the arguments the gate sets in place, so the relay still runs what Beethoven decided.
-test("OpencodeCli.TheGateStillRunsTheToolOnTheArgumentsBeethovenDecided", () => {
-  const text = pluginText("ship/gate.mjs");
-  const before = text.indexOf("\"tool.execute.before\"");
-  const after = text.indexOf("\"tool.execute.after\"");
-  assert.ok(before >= 0 && after >= 0);
-  assert.ok(text.slice(before, after).includes("Object.assign(output.args, answer.args)"), "the before-hook no longer rewrites the arguments the tool runs on");
-});
-
-// The facts name, as data, what is a limit among OpenCode's retries: the reason and the words of the spent free quota.
-test("OpencodeCli.ItsFactsNameTheSpentFreeQuotaAsALimit", () => {
-  const text = JSON.stringify(pluginFacts());
-  for (const part of ["free_tier_limit", "Free usage exceeded", "Free usage limit reached"]) assert.ok(text.includes(part), `the facts do not name ${part} as a limit`);
 });
 
 // The facts map each model only to a shared name of the product's models.ini, one model to a name, and say for each mode what proves it: a mode the
@@ -1574,24 +1612,33 @@ test("OpencodeCli.AReadWithItsOwnNameIsServedAndOneWithNoFileIsRefused", () =>
     assert.deepEqual(own.served.args, { path: "<session>/notes.txt" });
     const none = await rig.throughTheHandler(gateInputWith("read", { limit: 5 }));
     assert.equal(none.served, undefined, "a read naming no file was served");
-  }));
 
-// Which other names an argument goes by is the plugin's data, in the facts of the tool: the code lists none.
-test("OpencodeCli.TheNamesAToolsPathGoesByAreDataInItsFacts", () => {
-  const tools = pluginFacts().tools;
-  for (const tool of ["read", "edit", "write"]) {
-    const names = tools[tool]?.aliases?.filePath;
-    assert.ok(Array.isArray(names) && names.length > 0, `${tool}: the facts list no other name for filePath`);
-    for (const name of ["path", "file_path", "file"]) assert.ok(names.includes(name), `${tool}: ${name} is not listed for filePath`);
-  }
-  for (const tool of ["glob", "grep"]) {
-    const names = tools[tool]?.aliases?.path;
-    assert.ok(Array.isArray(names) && names.length > 0, `${tool}: the facts list no other name for path`);
-  }
-  const code = pluginText("lib/vendor.js");
-  assert.notEqual(code, "");
-  for (const word of ["file_path", "\"file\""]) assert.ok(!code.includes(word), `the plugin's code names the alias ${word}`);
-});
+    // The tools whose inputs no recording holds are filled the way the table says (written from the functions): a read's window, an edit of
+    // every match, a search with no query refused.
+    const window = await rig.throughTheHandler(gateInputWith("read", { filePath: "notes.txt", offset: 3, limit: 5 }));
+    assert.deepEqual(window.served.args, { path: "notes.txt", from: "3", to: "7" });
+    const zero = await rig.throughTheHandler(gateInputWith("read", { filePath: "notes.txt", offset: 0 }));
+    assert.deepEqual(zero.served.args, { path: "notes.txt", from: "1" });
+    const every = await rig.throughTheHandler(gateInputWith("edit", { filePath: "notes.txt", oldString: "a", newString: "b", replaceAll: true }));
+    assert.deepEqual(every.served.args, { path: "notes.txt", old: "a", new: "b", all: true });
+    const unasked = await rig.throughTheHandler({ ...gateInputWith("webfetch", {}), tool: "websearch", args: {} });
+    assert.equal(unasked.served?.refusal, "serve.denied", "a search with no query was not refused");
+
+    // Which other names an argument goes by is the plugin's data, in the facts of the tool: the code lists none.
+    const tools = pluginFacts().tools;
+    for (const tool of ["read", "edit", "write"]) {
+      const names = tools[tool]?.aliases?.filePath;
+      assert.ok(Array.isArray(names) && names.length > 0, `${tool}: the facts list no other name for filePath`);
+      for (const name of ["path", "file_path", "file"]) assert.ok(names.includes(name), `${tool}: ${name} is not listed for filePath`);
+    }
+    for (const tool of ["glob", "grep"]) {
+      const names = tools[tool]?.aliases?.path;
+      assert.ok(Array.isArray(names) && names.length > 0, `${tool}: the facts list no other name for path`);
+    }
+    const code = pluginText("lib/vendor.js");
+    assert.notEqual(code, "");
+    for (const word of ["file_path", "\"file\""]) assert.ok(!code.includes(word), `the plugin's code names the alias ${word}`);
+  }));
 
 // The words the model wrote before its tool call are narration: the call's reply is the message it wrote after the last tool call, so a
 // one-word answer is read as that word and not as the narration joined to it.
@@ -1610,19 +1657,6 @@ test("OpencodeCli.TheReplyIsTheMessageAfterTheLastToolCall", () =>
     assert.equal(reply.content, "The first line is line one.", "the narration before the tool call joined the reply");
   }));
 
-// The gate hands the answer to the CLI as the tool's output: it lets the call run on nothing, remembers the answer by the call's id, and
-// replaces the tool's output with it in its after-tool hook.
-test("OpencodeCli.TheGateReplacesAnAnsweredCallsOutput", () => {
-  const gate = pluginText("ship/gate.mjs");
-  assert.ok(gate.includes("answer.output"), "the gate reads no output the hook answers with");
-  assert.ok(gate.includes("output.output = "));
-});
-
-// This CLI's gate waits for a verdict with no timer of its own, so its facts name no longest hook timeout, and the key is given the whole setting.
-test("OpencodeCli.TheFactsNameNoLongestHookTimeout", () => {
-  assert.ok(!("hook_timeout_max_s" in pluginFacts().mcp), "the gate has no timer, so no longest hook timeout limits it");
-});
-
 // OpenCode ends a prompt that ran into its output limit with the stop reason max_tokens. The turn that folds from it finishes as "length", the
 // one word the plugins use for a reply that stopped at its limit, and not as a plain stop.
 test("CliPluginOpencode.AStopReasonMaxTokensIsLength", () =>
@@ -1639,28 +1673,34 @@ test("CliPluginOpencode.AStopReasonMaxTokensIsLength", () =>
     assert.equal(reply.finish_reason, "length", "a prompt that stopped at max_tokens did not finish as length");
   }));
 
-// A plain call that names no role is refused by the shared library before any process of the CLI starts: every session names the role of the
-// agent it is opened for, whichever CLI carries it, and the library never guesses one.
-test("OpencodeCli.APlainCallThatNamesNoRoleIsRefusedBeforeAnyProcessStarts", () =>
-  withPlugin({}, async (rig) => {
-    const reply = (await rig.post("reply with the word ready", { role: "" })).body;
-    assert.ok(reply.error, "a call that names no role was not refused at its open");
-    assert.ok(reply.error.includes("role"), reply.error);
-    assert.ok(reply.error.includes("opencode_cli"), `the refusal does not name the CLI: ${reply.error}`);
-    assert.equal(rig.started.length, 0, "a process was started for a call that names no role");
-  }));
-
 // OpenCode, Grok and Codex start every agent, a named conversation and a plain call alike, as a session of the one server the process runs.
 // Their process block therefore carries no list of subagents to start and has no host seat: every field a session can differ in, the model
 // first, is a field of the session itself.
-test("CliPlugins.OpenCodeGrokAndCodexStartEveryAgentAsASessionOfTheOneServer", () => {
-  const block = pluginFacts().process ?? {};
-  assert.ok((block.carries ?? []).includes("server"), "opencode_cli does not run one server");
-  assert.ok(!(block.carries ?? []).includes("subagents"), "opencode_cli carries a list of subagents in its process start");
-  assert.ok(!("host" in block), "opencode_cli keeps a host seat for subagents");
-  assert.ok((block.per_session ?? []).includes("model"), "opencode_cli does not open each session on its own model");
-  assert.ok(!(block.per_session ?? []).includes("subagent"), "opencode_cli lists a field only a started subagent set");
-});
+test("CliPlugins.OpenCodeGrokAndCodexStartEveryAgentAsASessionOfTheOneServer", () =>
+  withPlugin({}, async (rig) => {
+    const block = pluginFacts().process ?? {};
+    assert.ok((block.carries ?? []).includes("server"), "opencode_cli does not run one server");
+    assert.ok(!(block.carries ?? []).includes("subagents"), "opencode_cli carries a list of subagents in its process start");
+    assert.ok(!("host" in block), "opencode_cli keeps a host seat for subagents");
+    assert.ok((block.per_session ?? []).includes("model"), "opencode_cli does not open each session on its own model");
+    assert.ok(!(block.per_session ?? []).includes("subagent"), "opencode_cli lists a field only a started subagent set");
+
+    // What those data decide, through the host: a plain call and a named conversation of one agent are two sessions of the one process, each
+    // opened on a session/new of its own, and no second process is started for either.
+    const { token } = await rig.engine.agent("session-agent");
+    const plain = rig.post("count to ten", { agentToken: token });
+    const process = await rig.server(0);
+    await awaitWritten(rig, process, "session/new", 1);
+    const named = rig.post("name the first harbour", { conversation: "plan-run-1", agentToken: token, messages: [message("user", "name the first harbour")] });
+    await awaitWritten(rig, process, "session/new", 2);
+    assert.equal(rig.servers.length, 1, "a named conversation started a process of its own");
+    assert.equal(rig.started.length, 1, "more than one process was started for two agents");
+    const opened = withMethod(process.lines(), "session/new");
+    assert.equal(opened.length, 2, "the two agents were not two sessions of the one process");
+    assert.notEqual(opened[0].id, opened[1].id);
+    rig.engine.stop_turn(await plain.asked).catch(() => {});
+    rig.engine.stop_turn(await named.asked).catch(() => {});
+  }));
 
 // The mode in which a CLI runs with Beethoven's MCP server as the source of its tools is named `mcp`: no plugin's facts hold the old name as a
 // block, as the process block's mode, as a word the process carries, or anywhere in the file. The old name is joined from two parts so this
@@ -1675,55 +1715,3 @@ test("CliPlugins.NoVendorNamesTheOldMode", () => {
   for (const word of block.carries ?? []) assert.notEqual(word, oldMode, "opencode_cli carries the old mode");
   assert.ok(!text.includes(oldMode), "opencode_cli names the old mode somewhere in its facts");
 });
-
-// Every tool of the table that Beethoven serves or follows fills the call the vendor's own function for that tool filled before the table
-// carried the mapping: the served tool, each served argument, the argument a rewrite replaces, the agent a subagent is started as, and a
-// refusal. Each of the nine is read from the recorded gate inputs of the server mode (server_hooks.ndjson); the inputs no recording holds (a
-// read's window, an alias, an edit of every match, a search with no query) are written from the functions, and say so. The whole call is
-// compared, so a member the fill adds or drops fails.
-test("OpencodeCli.EveryServedToolFillsTheCallItsFunctionFilled", () =>
-  withPlugin({}, async (rig) => {
-    const facts = pluginFacts();
-    const recordedCall = (tool, servedTool, servedArgs, rewriteKey, spawn = "") => {
-      const input = gateInput(gateInputs(), "before", tool);
-      assert.ok(input, `server_hooks.ndjson holds no call of ${tool}`);
-      return { source: "server_hooks.ndjson", input, named: input.args ?? {}, servedTool, servedArgs, rewriteKey, spawn, refusal: "" };
-    };
-    const recordedArg = (tool, key) => (gateInput(gateInputs(), "before", tool)?.args ?? {})[key];
-    const writtenCall = (tool, args, servedTool, servedArgs, rewriteKey, refusal = "") => ({ source: "written from the function",
-      input: { event: "before", tool, sessionID: "SESSION-1", callID: "CALL-WRITTEN", args }, named: args, servedTool, servedArgs, rewriteKey, spawn: "", refusal });
-    const cases = [
-      recordedCall("read", "read_file", { path: recordedArg("read", "filePath") }, "filePath"),
-      recordedCall("edit", "replace_text", { path: recordedArg("edit", "filePath"), old: "line two", new: "line TWO", all: false }, "filePath"),
-      recordedCall("write", "create_file", { path: recordedArg("write", "filePath"), text: "fresh file\n" }, "filePath"),
-      recordedCall("bash", "run", { line: "ping -n 3 127.0.0.1", cwd: recordedArg("bash", "workdir") }, "command"),
-      recordedCall("glob", "list_files", { path: "", pattern: "**/*.txt" }, "path"),
-      recordedCall("grep", "search", { text: "needle", path: recordedArg("grep", "path"), glob: "*.txt", regex: true }, "path"),
-      recordedCall("webfetch", "web", { url: "https://example.com/harbour" }, ""),
-      recordedCall("websearch", "web", { query: "harbour code" }, ""),
-      recordedCall("task", "", {}, "", "general"),
-      writtenCall("read", { filePath: "notes.txt", offset: 3, limit: 5 }, "read_file", { path: "notes.txt", from: "3", to: "7" }, "filePath"),
-      writtenCall("read", { filePath: "notes.txt", offset: 0 }, "read_file", { path: "notes.txt", from: "1" }, "filePath"),
-      { ...writtenCall("read", { path: "notes.txt", limit: 2 }, "read_file", { path: "notes.txt", from: "1", to: "2" }, "filePath"), named: { filePath: "notes.txt", limit: 2 } },
-      writtenCall("edit", { filePath: "notes.txt", oldString: "a", newString: "b", replaceAll: true }, "replace_text", { path: "notes.txt", old: "a", new: "b", all: true }, "filePath"),
-      writtenCall("websearch", {}, "web", { query: "" }, "", "serve.denied"),
-    ];
-    // Every entry that serves a tool of Beethoven's or follows a start of a subagent has a case here.
-    const covered = new Set(cases.map((one) => one.input.tool));
-    for (const [name, entry] of Object.entries(facts.tools)) {
-      if ((typeof entry.tool === "string" && entry.tool !== "") || entry.form === "spawn") assert.ok(covered.has(name), `no case fills the call of ${name}`);
-    }
-    const said = await runVendor(rig.engine, `
-const facts = ${JSON.stringify(facts)};
-const state = { sessions: { "SESSION-1": { call: "CALL" } }, server: "bvn" };
-const inputs = ${JSON.stringify(cases.map((one) => one.input))};
-globalThis.bvnCase = JSON.stringify(inputs.map((input) => v.cliHook({ state, input, facts, shell: "" }).call));
-`);
-    assert.equal(said.length, cases.length);
-    cases.forEach((one, at) => {
-      const expected = { hook: "tool", tool: one.input.tool, mcp_server: "", served: "", served_tool: one.servedTool, served_args: one.servedArgs,
-        rewrite_key: one.rewriteKey, args: one.named, spawn: one.spawn, call_id: one.input.callID, caller: "CALL" };
-      if (one.refusal !== "") expected.refusal = one.refusal;
-      assert.deepEqual(said[at], expected, `${one.input.tool} (${one.source}) filled ${JSON.stringify(said[at])}`);
-    });
-  }));

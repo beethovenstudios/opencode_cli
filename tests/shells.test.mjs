@@ -134,6 +134,83 @@ eachHost("ALookupThroughTheShellToolIsReadAsTheToolItMeans", (host) =>
       assert.deepEqual(call.args, args, line);
       assert.equal(call.vendor_tool, "bash", "the call is not the model's own shell call");
     }
+
+    // The mapping is data, beside the shared library's other data: its lookups list, for each shell, the lookups that mean a tool, and the
+    // plugin's own declaration names its shell tool and the argument for the command and the starting folder; no code names a shell command.
+    const lookups = JSON.parse(libraryFile("shell_lookups.json"));
+    assert.ok(Object.keys(lookups).length > 0, "the shared library lists no shell lookups");
+    assert.ok(SHELL_OF[host] in lookups, "no lookups for the shell this platform runs");
+    for (const shell of ["powershell", "posix_sh"]) {
+      const list = lookups[shell]?.lookups;
+      assert.ok(Array.isArray(list) && list.length > 0, `${shell}: no lookups`);
+      const tools = new Set();
+      for (const lookup of list) {
+        assert.ok(Array.isArray(lookup.words) && lookup.words.length > 0 && typeof lookup.tool === "string" && lookup.tool !== "",
+          `${shell}: a declaration names no command words or no tool: ${JSON.stringify(lookup)}`);
+        tools.add(lookup.tool);
+      }
+      for (const tool of ["list_files", "read_file", "history", "search"]) assert.ok(tools.has(tool), `${shell}: no lookup means ${tool}`);
+      assert.ok(Array.isArray(lookups[shell].tails), `${shell}: the formatters a lookup may end with are not listed`);
+    }
+    const bash = pluginFacts().tools.bash;
+    assert.equal(bash.command_arg, "command");
+    assert.equal(bash.folder_arg, "workdir");
+    assert.equal(bash.shell.windows, "powershell");
+    assert.equal(bash.shell.posix, "posix_sh");
+    assert.ok(!("lookups" in bash), "the plugin keeps a copy of the shell lookups the library holds");
+    for (const [file, code] of [["lib/vendor.js", pluginText("lib/vendor.js")], ["cli_host/lib/shell_lookups.js", libraryFile("lib/shell_lookups.js")]]) {
+      assert.ok(code !== "", `${file} cannot be read`);
+      for (const command of ["Get-ChildItem", "Get-Content", "git diff", "git log", "Set-Location", "Get-Location"]) {
+        assert.ok(!code.includes(command), `${file} names the shell command ${command}`);
+      }
+    }
+
+    // How a command is split into parts is data, beside the lookups: the words that join parts and the words that change the folder are listed
+    // for each shell, and no code names any of them.
+    const has = (list, word) => Array.isArray(list) && list.includes(word);
+    for (const shell of ["powershell", "posix_sh"]) {
+      const chain = lookups[shell]?.chain;
+      assert.ok(chain && Object.keys(chain).length > 0, `${shell}: the lookups list no chain rules`);
+      assert.ok(Array.isArray(chain.joints) && chain.joints.length > 0, `${shell}: no words join a chain's parts`);
+      assert.ok(has(chain.joints, ";"), `${shell}: ; does not join parts`);
+      assert.ok(Array.isArray(chain.folder) && chain.folder.length > 0, `${shell}: no word changes the folder`);
+      assert.ok(has(chain.folder, "cd"), `${shell}: cd is not listed`);
+      assert.ok(has(chain.echo, "echo"), `${shell}: echo does not echo its text`);
+      assert.ok(has(chain.empty, "exit"), `${shell}: exit does not answer nothing`);
+      assert.ok(has(chain.here, "pwd"), `${shell}: pwd does not name the folder`);
+      assert.ok(has(chain.quiet, "2>&1"), `${shell}: 2>&1 is not dropped`);
+    }
+    assert.ok(has(lookups.posix_sh.chain.joints, "&&"), "&& does not join parts of a POSIX chain");
+    assert.ok(has(lookups.powershell.chain.folder, "Set-Location"), "Set-Location does not change the folder of a PowerShell chain");
+    assert.ok(has(lookups.powershell.chain.quiet, "2>$null"));
+    assert.ok(has(lookups.posix_sh.chain.quiet, "2>/dev/null"));
+
+    // Every shell's lookups are read by the one reader on every host, not only the shell this host's start picks: the reader is the library's
+    // and the host only chooses which shell's data it is handed. A pattern a shell's data leaves out is none, never one that matches every line.
+    rig.engine.onExit("module_op", (frame) => (frame.op === "asset.read" ? { ok: true, result: { text: JSON.stringify(lookups) }, error_token: "" }
+      : { ok: false, result: null, error_token: "unavailable" }));
+    const answer = await rig.engine.script(`
+import { readCommand } from "plugin:cli_host/lib/shell_lookups.js";
+const folder = "<session>\\\\.bvn\\\\tree\\\\1";
+const read = function (line, shell) {
+  try { return readCommand(line, folder, shell); } catch (failure) { return { threw: String(failure) }; }
+};
+globalThis.bvnCase = JSON.stringify({
+  posix_chain: read("ls -la && cat a.py", "posix_sh"),
+  posix_run: read("python other.py", "posix_sh"),
+  powershell_chain: read("Get-ChildItem -Force; Get-Content a.py", "powershell"),
+  powershell_run: read("python other.py", "powershell"),
+});
+`);
+    assert.equal(answer.error, undefined, answer.error);
+    const read = typeof answer.value === "string" ? JSON.parse(answer.value) : answer.value;
+    for (const shell of ["posix", "powershell"]) {
+      const chain = read[`${shell}_chain`];
+      assert.ok(chain && !("threw" in chain), `the reader failed on a chain of lookups: ${JSON.stringify(chain)}`);
+      assert.equal(chain.chained, true, JSON.stringify(chain));
+      assert.deepEqual(chain.parts.map((one) => [one.tool, one.args]), [["list_files", { path: "", pattern: "*" }], ["read_file", { path: "a.py" }]]);
+      assert.equal(read[`${shell}_run`], null, `a program that is no lookup was read as one, or the reader failed: ${JSON.stringify(read[`${shell}_run`])}`);
+    }
   }));
 
 // A command that is no plain lookup stays a command: a program that is no lookup, a pipe into anything but a formatter the data names, a chain
@@ -334,38 +411,6 @@ eachHost("AGitCommandWithItsFolderNamedIsALookupOfThatFolder", (host) =>
     assert.deepEqual(partsOf(call).map((one) => one.tool), ["history", "history"]);
   }));
 
-// The mapping is data, beside the shared library's other data: its lookups list, for each shell, the lookups that mean a tool, and the plugin's
-// own declaration names its shell tool and the argument for the command and the starting folder; no code names a shell command.
-eachHost("TheShellToolsLookupsAreDataInTheSharedLibrary", async (host) => {
-  const lookups = JSON.parse(libraryFile("shell_lookups.json"));
-  assert.ok(Object.keys(lookups).length > 0, "the shared library lists no shell lookups");
-  assert.ok(SHELL_OF[host] in lookups, "no lookups for the shell this platform runs");
-  for (const shell of ["powershell", "posix_sh"]) {
-    const list = lookups[shell]?.lookups;
-    assert.ok(Array.isArray(list) && list.length > 0, `${shell}: no lookups`);
-    const tools = new Set();
-    for (const lookup of list) {
-      assert.ok(Array.isArray(lookup.words) && lookup.words.length > 0 && typeof lookup.tool === "string" && lookup.tool !== "",
-        `${shell}: a declaration names no command words or no tool: ${JSON.stringify(lookup)}`);
-      tools.add(lookup.tool);
-    }
-    for (const tool of ["list_files", "read_file", "history", "search"]) assert.ok(tools.has(tool), `${shell}: no lookup means ${tool}`);
-    assert.ok(Array.isArray(lookups[shell].tails), `${shell}: the formatters a lookup may end with are not listed`);
-  }
-  const bash = pluginFacts().tools.bash;
-  assert.equal(bash.command_arg, "command");
-  assert.equal(bash.folder_arg, "workdir");
-  assert.equal(bash.shell.windows, "powershell");
-  assert.equal(bash.shell.posix, "posix_sh");
-  assert.ok(!("lookups" in bash), "the plugin keeps a copy of the shell lookups the library holds");
-  for (const [file, code] of [["lib/vendor.js", pluginText("lib/vendor.js")], ["cli_host/lib/shell_lookups.js", libraryFile("lib/shell_lookups.js")]]) {
-    assert.ok(code !== "", `${file} cannot be read`);
-    for (const command of ["Get-ChildItem", "Get-Content", "git diff", "git log", "Set-Location", "Get-Location"]) {
-      assert.ok(!code.includes(command), `${file} names the shell command ${command}`);
-    }
-  }
-});
-
 // A lookup the serve handler answers (the native call is not run, the answer is the call's output) reaches the CLI as the output the tool is
 // to show: the gate's answer carries it, and it is no refusal, which the CLI shows as a failed call.
 eachHost("AnAnsweredLookupIsTheToolsOutputAndNoRefusal", (host) =>
@@ -421,62 +466,6 @@ eachHost("ARequestForTheProjectsTestsIsAnsweredAsALookupOfThem", (host) =>
 
 /** Runs @p body with a gate turn open on the default host. */
 const onDefault = (body) => onGate("windows", body);
-
-// Every shell's lookups are read by the one reader on every host, not only the shell this host's start picks: the reader is the library's and
-// the host only chooses which shell's data it is handed. A shell's data may leave out a pattern it has no use for (the POSIX shell has no
-// guarded body and no assignment); a pattern left out is none, never one that matches every line.
-test("OpencodeCli.EveryShellsLookupsAreReadOnEveryHost", () =>
-  withPlugin({}, async (rig) => {
-    const data = libraryFile("shell_lookups.json");
-    rig.engine.onExit("module_op", (frame) => (frame.op === "asset.read" ? { ok: true, result: { text: data }, error_token: "" }
-      : { ok: false, result: null, error_token: "unavailable" }));
-    const answer = await rig.engine.script(`
-import { readCommand } from "plugin:cli_host/lib/shell_lookups.js";
-const folder = "<session>\\\\.bvn\\\\tree\\\\1";
-const read = function (line, shell) {
-  try { return readCommand(line, folder, shell); } catch (failure) { return { threw: String(failure) }; }
-};
-globalThis.bvnCase = JSON.stringify({
-  posix_chain: read("ls -la && cat a.py", "posix_sh"),
-  posix_run: read("python other.py", "posix_sh"),
-  powershell_chain: read("Get-ChildItem -Force; Get-Content a.py", "powershell"),
-  powershell_run: read("python other.py", "powershell"),
-});
-`);
-    assert.equal(answer.error, undefined, answer.error);
-    const read = typeof answer.value === "string" ? JSON.parse(answer.value) : answer.value;
-    for (const shell of ["posix", "powershell"]) {
-      const chain = read[`${shell}_chain`];
-      assert.ok(chain && !("threw" in chain), `the reader failed on a chain of lookups: ${JSON.stringify(chain)}`);
-      assert.equal(chain.chained, true, JSON.stringify(chain));
-      assert.deepEqual(chain.parts.map((one) => [one.tool, one.args]), [["list_files", { path: "", pattern: "*" }], ["read_file", { path: "a.py" }]]);
-      assert.equal(read[`${shell}_run`], null, `a program that is no lookup was read as one, or the reader failed: ${JSON.stringify(read[`${shell}_run`])}`);
-    }
-  }));
-
-// How a command is split into parts is data, beside the lookups: the words that join parts and the words that change the folder are listed for
-// each shell, and no code names any of them.
-test("OpencodeCli.TheShellsChainRulesAreDataInTheSharedLibrary", () => {
-  const lookups = JSON.parse(libraryFile("shell_lookups.json"));
-  assert.ok(Object.keys(lookups).length > 0);
-  const has = (list, word) => Array.isArray(list) && list.includes(word);
-  for (const shell of ["powershell", "posix_sh"]) {
-    const chain = lookups[shell]?.chain;
-    assert.ok(chain && Object.keys(chain).length > 0, `${shell}: the lookups list no chain rules`);
-    assert.ok(Array.isArray(chain.joints) && chain.joints.length > 0, `${shell}: no words join a chain's parts`);
-    assert.ok(has(chain.joints, ";"), `${shell}: ; does not join parts`);
-    assert.ok(Array.isArray(chain.folder) && chain.folder.length > 0, `${shell}: no word changes the folder`);
-    assert.ok(has(chain.folder, "cd"), `${shell}: cd is not listed`);
-    assert.ok(has(chain.echo, "echo"), `${shell}: echo does not echo its text`);
-    assert.ok(has(chain.empty, "exit"), `${shell}: exit does not answer nothing`);
-    assert.ok(has(chain.here, "pwd"), `${shell}: pwd does not name the folder`);
-    assert.ok(has(chain.quiet, "2>&1"), `${shell}: 2>&1 is not dropped`);
-  }
-  assert.ok(has(lookups.posix_sh.chain.joints, "&&"), "&& does not join parts of a POSIX chain");
-  assert.ok(has(lookups.powershell.chain.folder, "Set-Location"), "Set-Location does not change the folder of a PowerShell chain");
-  assert.ok(has(lookups.powershell.chain.quiet, "2>$null"));
-  assert.ok(has(lookups.posix_sh.chain.quiet, "2>/dev/null"));
-});
 
 // A formatter that ends a listing may carry an argument (the first N names), and a listing may name its filter: the listing is answered as the
 // tool that lists, whatever the formatter after it shows.

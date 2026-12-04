@@ -14,62 +14,8 @@ import { caseEngine } from "./beethoven.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 
-/** The folder of the vendor fixture @p name (the plugin's own, under tests/fixtures). */
-export const fixture = (name) => join(here, "fixtures", name).replaceAll("\\", "/");
-
 /** The role every call a case sends is made for unless it names another: the library refuses a call that names none. */
 export const ROLE = "file_worker";
-
-/** A vendor's cli.json text with every mode marked proven, as a case that needs fewer modes edits it and loads it again. */
-export function provenFacts(name, edit = () => {}) {
-  const facts = JSON.parse(readFileSync(join(fixture(name), "cli.json"), "utf8"));
-  for (const mode of Object.values(facts.modes ?? {})) mode.served = "proven";
-  edit(facts);
-  return JSON.stringify(facts);
-}
-
-/**
- * An engine with the library and the vendor fixture @p name loaded, as the rig loaded them: every mode of the vendor's
- * facts proven, its program found at /ram/bin/<program>. @p options.settings is the user's overlay, @p options.edit
- * changes the facts before they are loaded. Answers the engine and what the load answered.
- */
-export async function loadVendor(name = "hosted_echo_shared", options = {}) {
-  const engine = await caseEngine();
-  try {
-    // The serve exits the library reaches: a key it opens for its process is opened with a stage folder of its own.
-    engine.onExit("serve", (frame) => {
-      if (frame.op === "open_key") {
-        return { ok: true, stage_root: `/ram/served/${frame.key}/project`, working_dir: "", server_name: "bvn", served: [] };
-      }
-      return {};
-    });
-    const manifest = JSON.parse(readFileSync(join(fixture(name), "plugin.json"), "utf8"));
-    // The programs the run pins: the manifest's own at /ram/bin, unless the case names its own (none: the program is nowhere).
-    const programs = {};
-    if (options.programs === undefined) for (const program of manifest.capabilities?.process?.programs ?? []) programs[program] = `/ram/bin/${program}`;
-    else Object.assign(programs, options.programs);
-    const started = await engine.load({
-      folder: fixture(name),
-      libraries: { cli_host: engine.library("cli_host") },
-      // A case that edits the vendor's facts loads the edited text in place of the file (the judgement hashes it too).
-      files: options.edit ? { "cli.json": provenFacts(name, options.edit) } : {},
-      programs,
-      // False: no program is pinned to its path, so a program is found at the hint a plugin gives (a route's own program).
-      pin_programs: options.pinPrograms,
-      // A pin that names another file than the located one, a prompt section's own text, and the relay's path (see the run mode's load frame).
-      pinned_programs: options.pinnedPrograms,
-      prompts: options.prompts,
-      relay_image: options.relayImage,
-      settings: options.settings,
-      // The library's own settings (auto_update, ...) stand before the plugin starts, so the library's first read sees them.
-      library_settings: options.librarySettings,
-    });
-    return { engine, started, id: manifest.id, route: `${manifest.id}` };
-  } catch (failure) {
-    engine.stop(); // a load that failed leaves no engine behind
-    throw failure;
-  }
-}
 
 /** The ask params of one turn on the vendor's route, as the host's client posts them: the text, the route and the call's role. */
 export function turn(vendor, text, extra = {}) {
@@ -150,39 +96,6 @@ export function libraryDir() {
 
 /** The text of the file @p relative of the library a case judges. */
 export const libraryFile = (relative) => readFileSync(join(libraryDir(), relative), "utf8");
-
-/** The facts (cli.json) of the product's vendor plugin @p id, parsed, from the checkouts the case judges. */
-export function vendorFacts(id) {
-  const checkouts = process.env.BVN_PLUGIN_CHECKOUTS;
-  const folder = checkouts ? join(checkouts, id) : join(here, "..", "..", id);
-  return JSON.parse(readFileSync(join(folder, "cli.json"), "utf8"));
-}
-
-/**
- * Answers the host calls a script makes in the plugin's module world (the run's `module_op` exit) as a double of the host: the
- * facts file, the clock, a folder, timers and a process start, with `case.started` and `case.timer` telling what it has seen.
- * Answers what it has seen: { started, timer } (the processes started, the last timer's name).
- */
-export function hostDouble(engine) {
-  const seen = { started: 0, timer: "" };
-  const ok = (result = {}) => ({ ok: true, result, error_token: "" });
-  engine.onExit("module_op", (frame) => {
-    const args = frame.args ?? {};
-    switch (frame.op) {
-      case "asset.read": return ok({ text: JSON.stringify({ binary: "fake", modes: { server: {} } }) });
-      case "clock.now": return ok({ ms: 0 });
-      case "folder.make": return ok({ folder: "folder-1", path: "folder-1" });
-      case "timer.set": seen.timer = args.id ?? ""; return ok();
-      case "process.start": seen.started += 1; return ok({ process: `process-${seen.started}` });
-      case "case.started": return ok({ count: seen.started });
-      case "case.timer": return ok({ id: seen.timer });
-      case "timer.cancel": case "event.publish": case "folder.remove": case "process.kill": case "process.write": case "turn.delta":
-        return ok();
-      default: return { ok: false, result: null, error_token: "unavailable" };
-    }
-  });
-  return seen;
-}
 
 // ---- this plugin, loaded as a product plugin on the library ----------------------------------------------------------------------------
 
