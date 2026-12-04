@@ -10,7 +10,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { beethoven } from "./beethoven.mjs";
+import { caseEngine } from "./beethoven.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 
@@ -34,7 +34,7 @@ export function provenFacts(name, edit = () => {}) {
  * changes the facts before they are loaded. Answers the engine and what the load answered.
  */
 export async function loadVendor(name = "hosted_echo_shared", options = {}) {
-  const engine = await beethoven();
+  const engine = await caseEngine();
   try {
     // The serve exits the library reaches: a key it opens for its process is opened with a stage folder of its own.
     engine.onExit("serve", (frame) => {
@@ -202,7 +202,7 @@ export const manifest = () => JSON.parse(readFileSync(join(pluginDir, "plugin.js
  * runs on). Answers { engine, started, id }.
  */
 export async function loadProduct(options = {}) {
-  const engine = await beethoven();
+  const engine = await caseEngine();
   try {
     engine.onExit("serve", (frame) => (frame.op === "open_key"
       ? { ok: true, stage_root: `/ram/served/${frame.key}/project`, working_dir: "", server_name: "bvn", served: [] } : {}));

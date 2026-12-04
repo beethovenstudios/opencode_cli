@@ -7,7 +7,7 @@ import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { beethoven } from "./beethoven.mjs";
+import { beethoven, caseEngine } from "./beethoven.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pluginDir = (process.env.BVN_PLUGIN_CHECKOUTS ? join(process.env.BVN_PLUGIN_CHECKOUTS, "opencode_cli") : join(here, "..")).replaceAll("\\", "/");
@@ -144,9 +144,9 @@ ${sourceOf(recording)}`);
   return { ...answer.value, logged };
 }
 
-/** Loads the plugin on the library in a fresh engine and answers it. */
-export async function loadEngine() {
-  const engine = await beethoven();
+/** Loads the plugin on the library in a fresh engine and answers it: a case takes its engine from caseEngine(); the --write script, which owns its process, passes beethoven. */
+export async function loadEngine(make = caseEngine) {
+  const engine = await make();
   engine.onExit("serve", (frame) => (frame.op === "open_key" ? { ok: true, stage_root: "/ram/served/k/project", working_dir: "", server_name: "bvn", served: [] } : {}));
   await engine.load({ folder: pluginDir, libraries: { cli_host: engine.library("cli_host") }, files: {}, programs: { opencode: "/ram/bin/opencode" } });
   return engine;
@@ -154,7 +154,7 @@ export async function loadEngine() {
 
 if (process.argv.includes("--write")) {
   for (const recording of RECORDINGS) {
-    const engine = await loadEngine();
+    const engine = await loadEngine(beethoven);
     try {
       mkdirSync(dirname(expectedPath(recording.file)), { recursive: true });
       writeFileSync(expectedPath(recording.file), `${JSON.stringify(await replay(engine, recording), null, 2)}\n`);
