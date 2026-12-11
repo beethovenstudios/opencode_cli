@@ -32,5 +32,10 @@
     "installer": {},
     "dialog": {},
     "locale": { "prefix": "web_opencode_cli__" }
+  },
+  "targets": {
+    "login": { "act": "console", "program": "opencode", "args": ["auth", "login"] },
+    "update": { "act": "update", "program": "opencode", "args": ["upgrade"] },
+    "install": { "act": "install", "windows": { "program": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe", "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", "irm https://opencode.ai/install.ps1 | iex"] } }
   }
 }
