@@ -1,0 +1,254 @@
+{
+ "capture": "AT10",
+ "cli": "opencode 1.19.6 (opencode acp)",
+ "date": "2026-12-16",
+ "model": "opencode/nemotron-3.5-super-vl-free",
+ "note": "as the Grok fixture",
+ "acp": [
+  {
+   "dir": "out",
+   "line": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "method": "initialize",
+    "params": {
+     "protocolVersion": 1,
+     "clientCapabilities": {
+      "fs": {
+       "readTextFile": false,
+       "writeTextFile": false
+      },
+      "terminal": false
+     }
+    }
+   }
+  },
+  {
+   "dir": "in",
+   "line": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+     "protocolVersion": 1,
+     "agentCapabilities": {
+      "promptCapabilities": {
+       "embeddedContext": true,
+       "image": true
+      }
+     },
+     "agentInfo": {
+      "name": "OpenCode",
+      "version": "1.19.6"
+     }
+    }
+   }
+  },
+  {
+   "dir": "out",
+   "line": {
+    "jsonrpc": "2.0",
+    "id": 2,
+    "method": "session/new",
+    "params": {
+     "cwd": "<session>",
+     "mcpServers": []
+    }
+   }
+  },
+  {
+   "dir": "in",
+   "line": {
+    "jsonrpc": "2.0",
+    "id": 2,
+    "result": {
+     "sessionId": "SESSION-A",
+     "configOptions": [
+      {
+       "id": "model",
+       "name": "Model",
+       "category": "model",
+       "type": "select",
+       "currentValue": "opencode/big-pickle",
+       "options": [
+        {
+         "value": "opencode/big-pickle",
+         "name": "OpenCode/Big Pickle"
+        },
+        {
+         "value": "opencode/nemotron-3.5-super-vl-free",
+         "name": "OpenCode/Nemotron 3.5 Super VL Free"
+        }
+       ]
+      },
+      {
+       "id": "mode",
+       "name": "Session Mode",
+       "category": "mode",
+       "type": "select",
+       "currentValue": "build",
+       "options": [
+        {
+         "value": "build",
+         "name": "build",
+         "description": "The default agent. Executes tools based on configured permissions."
+        },
+        {
+         "value": "plan",
+         "name": "plan",
+         "description": "Plan mode. Disallows all edit tools."
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "dir": "out",
+   "line": {
+    "jsonrpc": "2.0",
+    "id": 10,
+    "method": "session/set_config_option",
+    "params": {
+     "sessionId": "SESSION-A",
+     "configId": "model",
+     "value": "opencode/nemotron-3.5-super-vl-free"
+    }
+   }
+  },
+  {
+   "dir": "in",
+   "line": {
+    "jsonrpc": "2.0",
+    "id": 10,
+    "result": {
+     "configOptions": [
+      {
+       "id": "model",
+       "name": "Model",
+       "category": "model",
+       "type": "select",
+       "currentValue": "opencode/nemotron-3.5-super-vl-free",
+       "options": [
+        {
+         "value": "opencode/big-pickle",
+         "name": "OpenCode/Big Pickle"
+        },
+        {
+         "value": "opencode/nemotron-3.5-super-vl-free",
+         "name": "OpenCode/Nemotron 3.5 Super VL Free"
+        }
+       ]
+      },
+      {
+       "id": "effort",
+       "name": "Effort",
+       "description": "Available effort levels for this model",
+       "category": "thought_level",
+       "type": "select",
+       "currentValue": "none",
+       "options": [
+        {
+         "value": "none",
+         "name": "None"
+        },
+        {
+         "value": "minimal",
+         "name": "Minimal"
+        },
+        {
+         "value": "low",
+         "name": "Low"
+        },
+        {
+         "value": "medium",
+         "name": "Medium"
+        },
+        {
+         "value": "high",
+         "name": "High"
+        },
+        {
+         "value": "xhigh",
+         "name": "Xhigh"
+        },
+        {
+         "value": "default",
+         "name": "Default"
+        }
+       ]
+      },
+      {
+       "id": "mode",
+       "name": "Session Mode",
+       "category": "mode",
+       "type": "select",
+       "currentValue": "build",
+       "options": [
+        {
+         "value": "build",
+         "name": "build",
+         "description": "The default agent. Executes tools based on configured permissions."
+        },
+        {
+         "value": "plan",
+         "name": "plan",
+         "description": "Plan mode. Disallows all edit tools."
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "dir": "out",
+   "line": {
+    "jsonrpc": "2.0",
+    "id": 3,
+    "method": "session/prompt",
+    "params": {
+     "sessionId": "SESSION-A",
+     "prompt": [
+      {
+       "type": "text",
+       "text": "Describe the attached picture in one sentence: which figure does it show, and in which colours?"
+      },
+      {
+       "type": "image",
+       "data": "iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAl",
+       "mimeType": "image/png"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "dir": "in",
+   "line": {
+    "jsonrpc": "2.0",
+    "method": "session/update",
+    "params": {
+     "sessionId": "SESSION-A",
+     "update": {
+      "sessionUpdate": "agent_message_chunk",
+      "content": {
+       "type": "text",
+       "text": "It shows a yellow circle on a blue background."
+      }
+     }
+    }
+   }
+  },
+  {
+   "dir": "in",
+   "line": {
+    "jsonrpc": "2.0",
+    "id": 3,
+    "result": {
+     "stopReason": "end_turn"
+    }
+   }
+  }
+ ]
+}

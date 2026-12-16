@@ -2,6 +2,8 @@
   "contract": 1,
   "display_name": "OpenCode",
   "binary": "opencode",
+  "attachments": ["image"],
+  "attachment_max_mb": 10,
   "version_args": ["--version"],
   "recorded_version": "1.19.6",
   "update_auto": true,
@@ -118,6 +120,8 @@
   "served_tool": { "name": "{server}_{tool}" },
   "note": "The user's own global OpenCode config, plugins and agents are not switched off; only the project config and the Claude Code files are.",
   "sources": {
+    "attachments": "recorded 2026-12-16 on OpenCode 1.19.6 with the free vision model opencode/nemotron-3.5-super-vl-free: initialize says promptCapabilities image true and embeddedContext true (no audio member), and one session/prompt carrying a 64x64 PNG as an image block ended end_turn with the agent describing it (tests/fixtures/attachments_image.json). Only images are declared: no prompt carrying an embedded document was recorded. A route whose model takes no image is held back by the model's own tasks, not by this fact",
+    "attachment_max_mb": "a declaration, not a recording: no limit of the agent's own was found; 10 keeps one image well inside a prompt the agent will carry",
     "version_args": "the version command prints the version on its own line: the recorded line is tests/fixtures/cli_plugins/opencode_cli/version.txt",
     "recorded_version": "the version of the program after the update recorded on 2026-11-19 (it was 1.19.5 before): the protocol facts below were recorded on older versions, so a live run on each route is the check that they still hold",
     "update_args": "`opencode upgrade` run by hand on 2026-11-19: it took the program from 1.19.5 to 1.19.6. Recorded by hand on 2026-11-19 from PowerShell on the Windows PATH, stdin closed: the command was run once on a program that was already current and ended with code 0, asked nothing, asked for no raised rights and left the program unchanged (tests/fixtures/cli_plugins/opencode_cli/update_current.txt). It prints 'OpenCode 2 is available. Upgrade with opencode upgrade --major' and does not take it; --major is never sent.",
