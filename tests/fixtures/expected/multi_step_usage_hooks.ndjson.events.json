@@ -30,9 +30,11 @@
       }
     }
   },
-  "logged": [],
   "state": {
+    "audio": false,
     "call_timeout_s": 0,
+    "embedded_context": true,
+    "image": true,
     "pending": {},
     "server": "",
     "sessions": {
@@ -111,5 +113,6 @@
       }
     ],
     "rpc": []
-  }
+  },
+  "logged": []
 }

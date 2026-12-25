@@ -43,8 +43,10 @@ test("OpencodeUpdate.AnAutomaticUpdateIsOnExactlyWhereARecordingAllowsIt", () =>
     assert.notEqual(sourceSentence(facts, "version_args"), "", "no source for version_args");
     assert.notEqual(sourceSentence(facts, "recorded_version"), "", "no source for recorded_version");
 
-    assert.deepEqual(facts.update_args, VENDOR.update_args);
-    for (const argument of facts.update_args) {
+    // The update command is the target the manifest registers, and the facts say where it comes from.
+    const updated = manifest().targets.update.args;
+    assert.deepEqual(updated, VENDOR.update_args);
+    for (const argument of updated) {
       assert.notEqual(argument, "--major");
       assert.notEqual(argument, "--version");
       assert.ok(!argument.includes("channel"), argument);

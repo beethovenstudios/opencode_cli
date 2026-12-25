@@ -118,6 +118,28 @@ test("OpencodeCli.StartMovesTheUsersFoldersIntoTheSessionOnAPlainCallsStart", ()
     for (const left of ["XDG_DATA_HOME", "XDG_CACHE_HOME", "USERPROFILE", "HOME", "OPENCODE_CONFIG_DIR"]) assert.ok(!(left in env), `the start sets ${left}`);
   }));
 
+/** The key of the notice the plugin's section shows: the section is pushed with a status answer, and the notice is its Note `notice`. */
+async function noticeKey(engine) {
+  await engine.ask("account", "status", {});
+  const found = await sectionNode(engine, "notice");
+  return found?.words?.key;
+}
+
+/** The node @p id of the section the plugin last pushed; undefined when it draws none. */
+async function sectionNode(engine, id) {
+  const frame = await engine.section();
+  const walk = (node) => {
+    if (!node || typeof node !== "object") return undefined;
+    if (node.id === id) return node;
+    for (const child of node.children ?? []) {
+      const found = walk(child);
+      if (found) return found;
+    }
+    return undefined;
+  };
+  return walk(frame?.tree ?? frame);
+}
+
 // The CLI keeps its model list and downloaded tools in the user's cache folder, and its sessions, logs and logins in the session folder; the
 // facts carry the sentence the Endpoints panel shows about it, and the account hands it to the panel.
 test("OpencodeCli.ItsFactsDeclareTheirNotice", () =>
@@ -128,7 +150,7 @@ test("OpencodeCli.ItsFactsDeclareTheirNotice", () =>
     assert.ok(notice.includes("~/.cache/opencode"), notice);
     assert.ok(notice.includes("session folder"), notice);
     assert.ok(notice.includes("log"), notice);
-    assert.equal((await rig.engine.ask("account", "status", {})).body.notice[0].key, NOTICE_KEY, "the panel is not given the plugin's notice key");
+    assert.equal(await noticeKey(rig.engine), NOTICE_KEY, "the panel is not given the plugin's notice key");
   }));
 
 // A plain call on the server mode sends its whole prompt with its call and never sets a turn context, so its gate asks for context only for a
@@ -178,13 +200,12 @@ test("OpencodeCli.TheTranslatorBuildsNoGateText", () => {
 });
 
 // The install step's probe is a file of the plugin's ship/ folder, ship/install_probe.mjs, copied into the kept folder as it stands; the install
-// config names the copy. The install runs from an id the installer capability minted, since the plugin gives no install command of its own.
+// config names the copy. It runs after the installer, here by the section's Update button.
 test("OpencodeCli.TheInstallStepCopiesTheShipProbe", () =>
   withPlugin({}, async (rig) => {
     const probe = pluginText("ship/install_probe.mjs");
     assert.ok(probe.length > 0, "opencode_cli has no ship/install_probe.mjs");
-    const install = await installThroughAMintedId(rig);
-    assert.equal(install.outcome.code, "installed", install.outcome.detail);
+    const install = await updateByPress(rig);
     assert.ok(install.step.folder, "the install step ran in no folder");
     assert.deepEqual(install.step.argv, ["models"]);
     const kept = install.step.folder;
@@ -195,19 +216,20 @@ test("OpencodeCli.TheInstallStepCopiesTheShipProbe", () =>
     assert.deepEqual(config.plugin, [`file://${kept.startsWith("/") ? "" : "/"}${kept}/install/probe.mjs`]);
   }));
 
-/** Runs an install of the plugin through an id minted by the installer capability (as the account's install question mints one), since the
- *  plugin gives no install command of its own: the installer runs the minted command, then the plugin's install step runs and ends well.
- *  Answers { step, outcome }. */
-async function installThroughAMintedId(rig, argv = ["opencode_setup", "--quiet"]) {
-  const installId = await rig.engine.mintInstall(argv);
-  assert.ok(installId, "no install id was minted");
-  const asked = rig.engine.ask("account", "install", { install_id: installId });
+/** Updates the plugin's CLI as the person does, by the section's Update button: the installer runs the registered command, then
+ *  the plugin's install step fills its kept folder. An install and an update end the same way, and only the update's command is
+ *  one every platform of the run can play. Answers { step }. */
+async function updateByPress(rig) {
+  await rig.engine.ask("account", "status", {});
+  await rig.engine.press("update", "update");
+  const [asked] = await rig.engine.awaitConsents(1);
+  rig.engine.answerConsent(asked.id, "yes");
   await rig.awaitInstalls(1);
   rig.installs[0].finish(0);
-  await rig.awaitRuns(1);
-  const step = rig.runs[0];
+  await rig.engine.changed(() => rig.runs.some((run) => run.argv.join(" ") === "models"), "the install step");
+  const step = rig.runs.find((run) => run.argv.join(" ") === "models");
   await rig.finishRun("", 0);
-  return { step, outcome: (await asked).body };
+  return { step };
 }
 
 // ---- a stop, the kept folder, the session's model --------------------------------------------------------------------------------------
@@ -254,8 +276,7 @@ test("OpencodeCli.AStartUsesTheKeptFolderOnlyOnceItIsFilled", () =>
 // install command fetches is written there and never to the user's own cache folder.
 test("OpencodeCli.TheInstallStepKeepsTheCacheInsideTheKeptFolder", () =>
   withPlugin({}, async (rig) => {
-    const install = await installThroughAMintedId(rig);
-    assert.equal(install.outcome.code, "installed", install.outcome.detail);
+    const install = await updateByPress(rig);
     const env = install.step.env;
     assert.ok("XDG_CACHE_HOME" in env, "the install step leaves the CLI on the user's own cache folder");
     for (const name of ["XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_STATE_HOME", "XDG_CACHE_HOME", "OPENCODE_TEST_HOME"]) {

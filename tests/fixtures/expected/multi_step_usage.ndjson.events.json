@@ -58,12 +58,6 @@
     }
   ],
   "failure": "",
-  "logged": [
-    {
-      "level": "warn",
-      "text": "opencode_cli: no model step was counted for a turn, so its usage is the response's, which is the last step's only"
-    }
-  ],
   "rpc": [
     {
       "method": "session/prompt",
@@ -80,7 +74,10 @@
     }
   ],
   "state": {
+    "audio": false,
     "call_timeout_s": 0,
+    "embedded_context": true,
+    "image": true,
     "last_step_usage_said": true,
     "pending": {},
     "server": "",
@@ -107,5 +104,11 @@
         "server": ""
       }
     }
-  }
+  },
+  "logged": [
+    {
+      "level": "warn",
+      "text": "opencode_cli: no model step was counted for a turn, so its usage is the response's, which is the last step's only"
+    }
+  ]
 }

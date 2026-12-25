@@ -47,6 +47,44 @@ const verboseListing = () =>
   listingOf("opencode-go", "beam-free", "active", 0, 0, true, { context: 1048576 }) +
   listingOf("opencode", "nolimit-free", "active", 0, 0, true, {});
 
+/** The key of the notice the plugin's section shows: the section is pushed with a status answer, and the notice is its Note `notice`. */
+async function noticeKey(engine) {
+  await engine.ask("account", "status", {});
+  const found = await sectionNode(engine, "notice");
+  return found?.words?.key;
+}
+
+/** The node @p id of the section the plugin last pushed; undefined when it draws none. */
+async function sectionNode(engine, id) {
+  const frame = await engine.section();
+  const walk = (node) => {
+    if (!node || typeof node !== "object") return undefined;
+    if (node.id === id) return node;
+    for (const child of node.children ?? []) {
+      const found = walk(child);
+      if (found) return found;
+    }
+    return undefined;
+  };
+  return walk(frame?.tree ?? frame);
+}
+
+/** Presses Install in the plugin's section and says yes to the question; answers the question once the installer runs. */
+async function pressInstall(rig) {
+  await rig.engine.ask("account", "status", {});
+  await rig.engine.press("install", "install");
+  const [asked] = await rig.engine.awaitConsents(1);
+  rig.engine.answerConsent(asked.id, "yes");
+  await rig.awaitInstalls(1);
+  return asked;
+}
+
+/** The command of the install target the manifest registers for @p platform ("windows" or "posix"). */
+const installCommand = (platform) => {
+  const target = manifest().targets.install[platform];
+  return [target.program, ...target.args];
+};
+
 // ---- the plugin on the library ---------------------------------------------------------------------------------------------------------
 
 // The product plugin's folder loads on the library: it requires cli_host, its manifest grants what the library calls (the installer among
@@ -70,7 +108,7 @@ test("OpencodeCli.TheProductPluginStartsOnTheLibraryAndProvidesEverySlot", () =>
     assert.deepEqual(vendor.started.libraries, ["cli_host"]);
     // The route source and the account answer: the plugin provides both (and the cli style, which every route is served on).
     assert.ok(Array.isArray((await engine.routes(5000)).body.routes), "opencode_cli provides no route source");
-    assert.equal(typeof (await engine.ask("account", "status", {})).body.login, "boolean", "opencode_cli provides no account");
+    assert.equal((await engine.ask("account", "status", {})).body.display_name, NAME_KEY, "opencode_cli provides no account");
     assert.ok((await engine.routes(5000)).body.routes.every((route) => route.api_style === "cli"), "opencode_cli provides no llm_style cli");
   }));
 
@@ -139,9 +177,8 @@ test("OpencodeCli.ItsTableMarksEveryFreeModelOn", () => {
   assert.ok(!("model_names" in facts), "the table holds the names; a second list would hold each id twice");
 });
 
-// The refresh runs `opencode models --verbose`, and what the plugin reads of it is exactly the models that are the CLI's own (provider
-// opencode), active, free for input and output, and able to call tools, each with its shared name and the context its listing gives
-// (none when it gives none).
+// The refresh runs `opencode models --verbose`: the plugin saves every model it lists, and marks usable exactly the CLI's own
+// (provider opencode), active, free for input and output, and able to call tools.
 test("OpencodeCli.ItsModelListIsTheFreeActiveToolModelsOfItsListing", () =>
   withPlugin({ lists: true }, async (rig) => {
     const refresh = rig.engine.ask("account", "refresh", { program: "" });
@@ -149,14 +186,18 @@ test("OpencodeCli.ItsModelListIsTheFreeActiveToolModelsOfItsListing", () =>
     assert.deepEqual(rig.runs[0].argv, ["models", "--verbose"], "the refresh ran no model-list command");
     await rig.finishRun(verboseListing(), 0);
     const outcome = (await refresh).body;
-    assert.equal(outcome.code, "saved", outcome.detail);
-    assert.equal(outcome.detail, "3");
+    assert.equal(outcome.listed, true, JSON.stringify(outcome));
     const saved = await rig.stateFile("models");
     assert.ok(saved, "nothing was saved as the plugin's model list");
-    assert.deepEqual(JSON.parse((await rig.engine.folderRead(saved)).text), { models: [
+    // Every model the CLI printed is saved, and marked usable only where it is the CLI's own, active, free and able to call tools; each
+    // usable one has the id, shared name and context the listing says.
+    const listed = JSON.parse((await rig.engine.folderRead(saved)).text).models;
+    const kept = listed.filter((model) => model.usable);
+    assert.ok(listed.length > kept.length, "the models the routes are not made of are not in the list");
+    assert.deepEqual(kept.map(({ id, name, context }) => ({ id, name, ...(context === undefined ? {} : { context }) })), [
       { id: "opencode/beam-free", name: "beam", context: 1048576 },
       { id: "opencode/big-pickle", name: "big-pickle", context: 200000 },
-      { id: "opencode/nolimit-free", name: "nolimit" }] });
+      { id: "opencode/nolimit-free", name: "nolimit" }]);;
   }));
 
 // A listing that is not the CLI's (a notice, an error) saves nothing.
@@ -166,7 +207,7 @@ test("OpencodeCli.AListingItCannotReadSavesNothing", () =>
     await rig.awaitRuns(1);
     await rig.finishRun("a new version is available\n", 0);
     const outcome = (await refresh).body;
-    assert.equal(outcome.code, "refresh_refused", outcome.detail);
+    assert.equal(outcome.listed, false, JSON.stringify(outcome));
     assert.equal(await rig.stateFile("models"), undefined, "a listing that held no model was saved");
   }));
 
@@ -248,48 +289,43 @@ test("OpencodeCli.AModelTurnedOffInItsSettingsBringsNoRoute", () => {
   });
 });
 
-// The account offers a login (the facts name its arguments) and no refresh (OpenCode has no model-list command); the panel shows the
-// CLI's name and its notice. Whether it offers an install follows the plugin's own command for the platform the host runs on, so the case
-// asserts that the offer and the question agree and never which machine it runs on.
+// The account offers a login (the manifest registers it) and no refresh (OpenCode has no model-list command); the panel shows the
+// CLI's name and its notice. It offers an install only on the platform the manifest registers one for.
 test("OpencodeCli.ItsAccountOffersLoginAndNoRefreshAndOffersAnInstallOnlyWhereItHasACommand", async () => {
   await withPlugin({}, async (rig) => {
     const status = (await rig.engine.ask("account", "status", {})).body;
-    assert.equal(status.login, true, "the account offers no login");
+    assert.ok(manifest().targets.login, "the account offers no login");
     assert.equal(status.refresh, false, "the account offers a refresh, which OpenCode has no model-list command for");
     assert.equal(status.display_name, NAME_KEY);
-    assert.equal(status.notice[0].key, NOTICE_KEY);
+    assert.equal(await noticeKey(rig.engine), NOTICE_KEY);
     assert.equal(packWords(NAME_KEY).find(([lang]) => lang === "en")[1], "OpenCode");
     for (const [lang, text] of packWords(NAME_KEY)) assert.ok(typeof text === "string" && text.length > 0, `${lang} pack holds no display name`);
-    const { argv } = (await rig.engine.ask("account", "install_argv", {})).body;
-    assert.equal(status.install, Array.isArray(argv) && argv.length > 0, "the account's offer of an install and its install question disagree");
   });
-  // The install question per platform: the native build's installer script (opencode.ai/install.ps1) run by the system PowerShell with no
-  // profile and its execution policy bypassed on Windows, never the npm build; no command for any other platform is on record, so the plugin
-  // gives none there and the account offers no install: a command is never written from memory.
-  await withPlugin({ host: "windows" }, async (rig) => {
-    const { argv } = (await rig.engine.ask("account", "install_argv", {})).body;
-    assert.deepEqual(argv, ["C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass",
-      "-Command", "irm https://opencode.ai/install.ps1 | iex"]);
-    assert.equal((await rig.engine.ask("account", "status", {})).body.install, true);
-  });
-  await withPlugin({ host: "linux" }, async (rig) => {
-    const { argv } = (await rig.engine.ask("account", "install_argv", {})).body;
-    assert.deepEqual(argv ?? [], []);
-    assert.equal((await rig.engine.ask("account", "status", {})).body.install, false);
-  });
+  // The install is the native build's installer script (opencode.ai/install.ps1) run by the system PowerShell with no profile and its
+  // execution policy bypassed on Windows, never the npm build; no command for any other platform is on record, so none is registered
+  // there and no button is drawn: a command is never written from memory.
+  assert.deepEqual(installCommand("windows"), ["C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass",
+    "-Command", "irm https://opencode.ai/install.ps1 | iex"]);
+  assert.equal(manifest().targets.install.posix, undefined);
+  for (const [host, drawn] of [["windows", true], ["linux", false]]) {
+    await withPlugin({ host }, async (rig) => {
+      await rig.engine.ask("account", "status", {});
+      assert.equal((await sectionNode(rig.engine, "install")) !== undefined, drawn, `${host}: the install button`);
+    });
+  }
 });
 
-// A login opens a console on the CLI's own program with the facts' login arguments, and ends when its window closes.
+// A login opens a console on the CLI's own program with the manifest's login arguments, and ends when its window closes.
 test("OpencodeCli.LoginOpensTheCliOwnConsoleWithItsArgs", () =>
   withPlugin({}, async (rig) => {
-    const login = rig.engine.ask("account", "login", { login_id: await rig.engine.mintLogin(), program: "" });
+    await rig.engine.ask("account", "status", {});
+    await rig.engine.press("login", "login");
     await rig.awaitOpened(1);
     assert.equal(rig.consoles.opened.length, 1);
     assert.equal(rig.consoles.opened[0].program, "/ram/bin/opencode", "the login did not open the CLI's own program");
     assert.deepEqual(rig.consoles.opened[0].args, ["auth", "login"]);
     rig.closeWindow();
-    const outcome = (await login).body;
-    assert.equal(outcome.code, "login_opened", outcome.detail);
+    await rig.engine.awaitRoutesChanged(1);
   }));
 
 /** The verdict that refuses a call with @p reason (and Beethoven's result @p answer, when given). */

@@ -126,9 +126,11 @@
   ],
   "failure": "",
   "learned": {},
-  "logged": [],
   "state": {
+    "audio": false,
     "call_timeout_s": 0,
+    "embedded_context": true,
+    "image": true,
     "pending": {},
     "server": "bvn",
     "sessions": {
@@ -145,5 +147,6 @@
       }
     }
   },
-  "then": null
+  "then": null,
+  "logged": []
 }
